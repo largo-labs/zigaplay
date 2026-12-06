@@ -14,6 +14,7 @@ A pocket console for the browser. It folds open: the game plays on the screen in
 | **Drift Critters** | A kart racer: eight critters, six tracks, two cups and three speeds. Drift round the bends for a kick of speed and crack open crates for tricks. The second screen shows the track map and your place. | Stick or ◀ ▶ steer · A use your trick · B hop, hold to drift · ▼ brake · START pause |
 | **Pipsqueak** | A side-scroller: a small chick runs, jumps, stomps foes and bumps blocks across four lands to catch the balloon home. The second screen shows the stretch of level around you and your score. | ◀ ▶ run · A jump, hold for higher · B dash, or spit embers · START pause |
 | **Fourfall** | A falling-block puzzle: slide and turn the pieces and fill rows to clear them. Marathon, or a sprint to 40 lines. The second screen shows the held piece, the next three and your score. | ◀ ▶ slide · ▲ drop · ▼ faster · A and B turn · SELECT hold · START pause |
+| **Bouncy Bank** | An idle money game: coins bounce around a steel bowl and every hit on a striped pad pays out. Add pads, add coins, merge two alike coins into one worth three times as much, and reach each stage's goal. | ◀ ▶ choose · A buy, hold for more · B bump the bowl · START pause |
 
 ## The fold-open console
 
@@ -23,14 +24,15 @@ A pocket console for the browser. It folds open: the game plays on the screen in
 - **A and B sit on the left** and the D-pad on the right. The last row of the controls screen swaps the two sides.
 - **Sideways.** A wide game (Pitchfork Rising, Spellsteel) still turns the console a quarter turn on an upright phone, with the D-pad on the left, the buttons on the right and no second screen. A phone held sideways gets the same shape.
 
-## Drift Critters, Pipsqueak and Fourfall
+## Drift Critters, Pipsqueak, Fourfall and Bouncy Bank
 
-These three share one small kit: the hookup to the console (buttons, the second screen, saves), a little sound engine and the menus.
+These four share one small kit: the hookup to the console (buttons, the second screen, saves), a little sound engine and the menus.
 
 - **Drift Critters.** The ground is one big picture of the track drawn row by row as seen from behind the kart, and every kart is a handful of boxes drawn once from sixteen sides. By default the kart drives itself and A uses your trick; *GAS: A BUTTON* on the title screen puts the gas on A and the trick on ▲. Grand Prix is three races for points; the Ember Cup opens once you finish the Sprout Cup in the top three.
 - **Pipsqueak.** Four lands (meadow, cave, treetops, keep), each written as pieces of level in `pipsqueak.js`. A berry makes Pip big, a pepper lets him spit embers, 100 coins is an extra try, and the last land ends with a king on a bridge and a bell behind him. Finishing all four opens Spicy mode.
 - **Fourfall.** A seven-piece bag, a ghost piece, hold, and a short grace before a piece locks. In the console the well takes the whole lid screen and the next pieces move to the second screen.
-- They are built from `tools/kit-games/src/`: `python3 tools/kit-games/build.py` writes the three `games/<id>/index.html` files, and `node tools/kit-games/make-cart.js` redraws their labels (it needs Playwright).
+- **Bouncy Bank.** The bowl is seven steel walls; coins bounce off them under gravity and off each other. A pad kicks a coin back hard and pays its value: copper $1, and each tier after it is worth three times the one before (silver, gold, jade, ruby, sapphire, amethyst, sunstone, prism). New coins ride the belt from the machine at the top left, and a coin that bounces clean out of the bowl rides the belt back in. Pads fill eleven spots, from the bottom up. Each goal reached pays a bonus and makes room for two more coins, and from stage 4 new coins come out silver (gold from stage 7). Money keeps coming in at half rate for up to two hours while the game is closed. Tapping the bowl bumps it, like B.
+- They are built from `tools/kit-games/src/`: `python3 tools/kit-games/build.py` writes the four `games/<id>/index.html` files, and `node tools/kit-games/make-cart.js [id ...]` redraws their labels (it needs Playwright; with ids, only those).
 
 ## Spellsteel and Gearfist
 
