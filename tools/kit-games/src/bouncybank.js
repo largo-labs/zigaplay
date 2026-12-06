@@ -307,7 +307,7 @@ function title(){state='title';SND.stop();hud.hidden=true;if(PANEL)PANEL.clear()
     items:items.concat([soundItem(),{t:'HOW TO PLAY',fn:()=>how(title)}]),
     foot:S.v.started?`STAGE ${S.v.stage} · $${fmtS(S.v.cash)} · EARNED $${fmtS(S.v.total)}`:''})}
 function confirmNew(){menu({html:'<h2>START OVER?</h2><p>Your coins, pads and money will be gone.</p>',items:[{t:'KEEP PLAYING',fn:title},{t:'START OVER',fn:newGame}],back:title})}
-function how(back){menu({html:'<h2>HOW TO PLAY</h2><p>Coins bounce around the bowl. Each time one hits a striped pad, you earn its value.</p><p class="keys"><b>ADD PAD</b> another pad in the bowl<br><b>ADD COIN</b> a new coin down the belt<br><b>MERGE</b> two alike coins into one worth 3×</p><p>Swipe right (or SELECT) for the egg room. Each egg hatches a conveyor or a dropper that multiplies your coins; the rarer, the more. Every stage multiplies them too.</p><p class="keys"><b>◀ ▶</b> choose &nbsp; <b>A</b> buy (hold for more)<br><b>B</b> bump the bowl &nbsp; <b>SELECT</b> switch room &nbsp; <b>START</b> pause</p>',
+function how(back){menu({html:'<h2>HOW TO PLAY</h2><p>Coins bounce around the bowl. Each time one hits a striped pad, you earn its value.</p><p class="keys"><b>ADD PAD</b> another pad in the bowl<br><b>ADD COIN</b> a new coin down the belt<br><b>MERGE</b> two alike coins into one worth 3×</p><p>Swipe right (or SELECT) for the egg room. Each egg hatches a conveyor or a dropper that multiplies your coins; the rarer, the more. Every stage multiplies them too.</p><p class="keys"><b>◀ ▶</b> choose &nbsp; <b>A</b> buy (hold to keep buying, faster and faster)<br><b>B</b> bump the bowl &nbsp; <b>SELECT</b> switch room &nbsp; <b>START</b> pause</p>',
   items:[{t:'BACK',fn:back}],back})}
 
 /* ---------- rooms: the bowl, and the egg room to its left ---------- */
@@ -470,13 +470,22 @@ function hudText(){const goal=goalOf(S.v.stage),e=Math.min(S.v.earned,goal);$('#
 /* ---------- buttons ---------- */
 const moveSel=d=>{sel=(sel+d+3)%3;SND.ui.tick();hudText()};
 onBtn=(b,d)=>{if(M){if(d&&(b==='up'||b==='down')&&$('#shopDesc')){menuInput(b);shopDesc();return}if(libOpen&&d&&(b==='left'||b==='right')){cycleConv(b==='left'?-1:1);return}if(libOpen&&d&&(b==='up'||b==='down')){const lg=$('.libgrid');if(lg)lg.scrollTop+=(b==='up'?-1:1)*lg.clientHeight*.5;SND.ui.tick();return}if(d)menuInput(b);return}
-  if(b==='a')aHeld=d?.42:0;
+  if(b==='a'){if(d){if(!M&&state==='play')startHold(kinds()[sel],'key')}else if(hold&&hold.by==='key')hold=null}
   if(!d||state!=='play')return;
   if(b==='start'){pause();return}
   if(b==='left'||(b==='up'&&!port))moveSel(-1);else if(b==='right'||(b==='down'&&!port))moveSel(1);
   else if(b==='a')buy(kinds()[sel]);else if(b==='b'){if(!room)bump()}else if(b==='select')goRoom(room?0:1)};
-$$('.card').forEach((c,i)=>c.addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();if(state!=='play'||M)return;sel=i;buy(kinds()[i])}));
-$('#rollBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SND.unlock();if(state!=='play'||M)return;sel=0;buy('egg')});
+/* hold a buy button (or A) and it keeps buying, faster and faster the longer you hold */
+let hold=null;
+function startHold(k,by){hold=k==='lib'?null:{k,by,t:.35,n:0}}
+function stepHold(dt){if(!hold)return;if(M||state!=='play'||(hold.by==='key'&&!held.a)){hold=null;return}
+  hold.t-=dt;let n=0;while(hold&&hold.t<=0&&n<4){buy(hold.k,true);hold.n++;n++;
+    const fast=hold.k==='pad'?.05:.025;hold.t+=Math.max(fast,.16*Math.pow(.88,hold.n))}if(hold&&hold.t<0)hold.t=0}
+const endHold=e=>{if(hold&&hold.by!=='key')hold=null};
+['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,endHold));
+$$('.card').forEach((c,i)=>{c.addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();if(state!=='play'||M)return;sel=i;buy(kinds()[i]);startHold(kinds()[i],'touch')});
+  c.addEventListener('pointerleave',endHold)});
+$('#rollBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SND.unlock();if(state!=='play'||M)return;sel=0;buy('egg');startHold('egg','touch')});$('#rollBtn').addEventListener('pointerleave',endHold);
 $('#gear').addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();if(state==='play'&&!M)pause()});
 $('#rebirth').addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();openRebirth()});
 $('#roomTab').addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();if(state!=='play'||M)return;goRoom(room?0:1)});
@@ -500,7 +509,7 @@ function step(dt){T+=dt;if(shake>0)shake-=dt;if(bumpCD>0)bumpCD-=dt;
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.y-=dt*16*(1-f.t);if(f.t>=1)floats.splice(i,1)}
   if(S.v.started){saveT+=dt;if(saveT>=4){saveT=0;syncCoins();S.save()}}
   if(state==='play'){rateT+=dt;if(rateT>=1){S.v.rate=S.v.rate*.85+rateAcc/rateT*.15;rateAcc=0;rateT=0}
-    if(aHeld>0&&held.a){aHeld-=dt;if(aHeld<=0){aHeld=.14;if(kinds()[sel]!=='lib')buy(kinds()[sel],true)}}}}
+    stepHold(dt)}}
 
 /* ---------- drawing ---------- */
 function drawMachine(o){o=o||{};const bg=beltGeom(),h=bg.h,mw=Math.round(U*.17),mh=Math.round(U*.15),mx=Math.round(bg.x0-mw+2),my=Math.round(bg.y-mh*.55);
