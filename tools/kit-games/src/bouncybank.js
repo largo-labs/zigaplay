@@ -2,10 +2,11 @@
    BOUNCY BANK: coins bounce around a steel bowl. Every time a coin hits one of the striped pads it pays out
    its value. Spend the money on more pads, more coins, and on merging two coins into one worth three times as much.
    Reach each stage's goal for a bonus and a bigger coin multiplier. Fill every pad spot and the bowl grows, with room for more pads.
-   Swipe right for the egg room: roll eggs that hatch conveyors and droppers, each multiplying the coins by its rarity. Everything is drawn on one small canvas scaled up in
+   Swipe right for the egg room: roll eggs that hatch conveyors and droppers, each multiplying the coins by its rarity.
+   Rebirth turns the money you hold into gems; gems multiply your money and buy lasting upgrades in the gem shop. Everything is drawn on one small canvas scaled up in
    whole steps; the goal bar, the money and the shop cards are text on top.
    ===================================================================================================== */
-const S=makeSave('bouncybank',()=>({v:1,sound:2,started:false,cash:20,earned:0,stage:1,coins:[0],pads:1,bought:0,merges:0,total:0,rate:0,top:0,items:{b:[0,0,0,0,0,0],d:[0,0,0,0,0,0]},eggs:0,luck:0,pending:[],hatched:0,savedAt:0}));
+const S=makeSave('bouncybank',()=>({v:1,sound:2,started:false,cash:20,earned:0,stage:1,coins:[0],pads:1,bought:0,merges:0,total:0,rate:0,top:0,items:{b:[0,0,0,0,0,0],d:[0,0,0,0,0,0]},eggs:0,luck:0,pending:[],hatched:0,equip:-1,gems:0,rebirths:0,shop:{pad:0,cash:0,tier:0,luck:0,egg:0},savedAt:0}));
 SND.mode=S.v.sound;
 /* how long the game has been closed, read before anything saves again (it counts toward the welcome-back money) */
 let awaySec=0;const readAway=()=>{awaySec=S.v.started&&S.v.savedAt&&S.v.rate>0?Math.max(0,(Date.now()-S.v.savedAt)/1000):0};readAway();
@@ -27,17 +28,24 @@ const VAL=t=>Math.pow(3,t);
 const padCost=()=>Math.round(25*Math.pow(2.35,S.v.pads-1)),coinCost=()=>Math.round(5*Math.pow(1.13,S.v.bought)),mergeCost=t=>Math.round(15*Math.pow(3.4,t));
 const goalOf=s=>Math.round(500*Math.pow(3.5,s-1)/10)*10;
 /* new coins come out better at later stages: copper, then silver from stage 4, gold from stage 7 */
-const newTier=()=>Math.floor((S.v.stage-1)/3);
+const newTier=()=>Math.floor((S.v.stage-1)/3)+S.v.shop.tier;
 /* ---------- eggs: each hatches a conveyor or a dropper; its rarity sets how much it multiplies the coins ---------- */
 const RAR=[{n:'COMMON',c:'#b8c0cc'},{n:'UNCOMMON',c:'#5fd35f'},{n:'RARE',c:'#4aa8ff'},{n:'EPIC',c:'#b46cff'},{n:'LEGENDARY',c:'#ffb02e'},{n:'MYTHIC',c:'#ff4fd8'}];
 const ITEMS={b:{t:'CONVEYOR',names:['Rusty Belt','Steel Belt','Turbo Belt','Neon Belt','Golden Belt','Cosmic Belt'],bonus:[.1,.25,.6,1.5,4,10]},
   d:{t:'DROPPER',names:['Tin Dropper','Brass Dropper','Chrome Dropper','Plasma Dropper','Royal Dropper','Star Dropper'],bonus:[.15,.35,.8,2,5,12]}};
 const BASEW=[60,25,10,4,.9,.1];
 /* luck makes every rarer tier more likely, the rarest the most */
-function odds(){const L=S.v.luck,w=BASEW.map((b,r)=>b*Math.pow(1+.45*L,r)),t=w.reduce((a,b)=>a+b,0);return w.map(v=>v/t)}
-const eggCost=()=>Math.round(150*Math.pow(1.42,S.v.eggs)),luckCost=()=>Math.round(500*Math.pow(3.2,S.v.luck));
+function odds(){const L=S.v.luck+S.v.shop.luck,w=BASEW.map((b,r)=>b*Math.pow(1+.45*L,r)),t=w.reduce((a,b)=>a+b,0);return w.map(v=>v/t)}
+const eggCost=()=>Math.round(150*Math.pow(1.42,S.v.eggs)*Math.pow(.85,S.v.shop.egg)),luckCost=()=>Math.round(500*Math.pow(3.2,S.v.luck));
 const stageMult=()=>Math.pow(1.5,S.v.stage-1),itemSum=k=>S.v.items[k].reduce((a,n,r)=>a+n*ITEMS[k].bonus[r],0);
-const mult=()=>stageMult()*(1+itemSum('b'))*(1+itemSum('d'));
+/* only the equipped conveyor counts (one conveyor, on the coin belt); droppers all add up */
+const convBonus=()=>S.v.equip>=0?ITEMS.b.bonus[S.v.equip]:0,gemMult=()=>1+.1*S.v.gems,padPower=()=>1+.25*S.v.shop.pad;
+const mult=()=>stageMult()*(1+convBonus())*(1+itemSum('d'))*gemMult()*padPower();
+/* ---------- rebirth: the money you hold becomes gems, and a fresh run starts ---------- */
+const rebirthGems=()=>Math.floor(Math.sqrt(Math.max(0,S.v.cash)/1e4));
+const SHOP=[{id:'pad',n:'PAD POWER',d:'+25% coins from every pad hit',base:3},{id:'cash',n:'HEAD START',d:'start each run with more money',base:2},
+  {id:'tier',n:'BETTER COINS',d:'new coins come out a tier higher',base:8},{id:'luck',n:'EGG LUCK',d:'+1 luck on every egg',base:4},{id:'egg',n:'CHEAP EGGS',d:'eggs cost 15% less',base:3}];
+const shopCost=it=>Math.round(it.base*Math.pow(2,S.v.shop[it.id])),startCash=()=>S.v.shop.cash?Math.round(100*Math.pow(5,S.v.shop.cash)):20;
 function rollEgg(){const o=odds();let x=rnd(),r=0;while(r<5&&x>=o[r]){x-=o[r];r++}return[rnd()<.5?'b':'d',r]}
 const fmtM=x=>x<10?x.toFixed(2).replace(/\.?0+$/,''):x<1000?x.toFixed(1).replace(/\.0$/,''):fmtS(x);
 const pct=v=>v*100<1000?Math.round(v*100)+'%':fmtS(v*100)+'%',pctO=v=>{const q=v*100;return(q>=10?Math.round(q):q>=1?q.toFixed(1):q.toFixed(2))+'%'};
@@ -81,6 +89,7 @@ const SFX={hit(t){const f=880*Math.pow(2,(t%12)/12);SND.tone(f,.05,{vol:.035});i
   wob(){SND.tone(300+rnd()*80,.03,{type:'triangle',vol:.05})},crack(){SND.noise(.06,{hp:2500,vol:.12})},
   hatch(r){SND.noise(.15,{hp:1500,vol:.15});const sc=[523,659,784,1047,1319,1568,2093];for(let i=0;i<=r+2;i++)SND.tone(sc[i],.14,{vol:.07,at:.08+i*.08,type:r>=4?'square':'triangle'});if(r>=4)SND.noise(.6,{hp:5000,vol:.06,at:.3})},
   whoosh(){SND.noise(.18,{hp:900,vol:.06})},
+  rebirth(){SND.noise(.8,{hp:3000,vol:.08});[262,392,523,659,784,1047,1319,1568,2093].forEach((f,i)=>SND.tone(f,.22,{vol:.07,at:i*.08,type:'triangle'}))},
   bump(){SND.noise(.18,{lp:400,vol:.3});SND.tone(90,.2,{type:'triangle',vol:.2,to:45})},
   goal(){[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>SND.tone(f,.16,{vol:.08,at:i*.09}))}};
 const SONG={bpm:112,ch:[
@@ -96,14 +105,14 @@ function resize(){const W=innerWidth||300,H=innerHeight||400;SC=artSC||pickScale
   port=VH>=VW*1.15;
   /* coins remember where they were in the bowl as a share of its size */
   const old=coins.map(c=>[(c.x-BX0)/U,(c.y-BY0)/U,c.vx/U,c.vy/U]);
-  TOPY=26;let ax,ay,aw,ah;
+  TOPY=34;let ax,ay,aw,ah;
   const cw=44,goalW=Math.min(96,VW-cw-14);place('goal',4+Math.max(0,(VW-cw-12-goalW)/2),3,goalW);place('cash',VW-cw-4,6,cw);
   if(port){const sh=Math.min(54,Math.max(44,Math.round(VH*.2))),sy=VH-sh-4;const shop=$('#shop');place(shop,4,sy,VW-8,sh);shop.style.gridTemplateColumns='1fr 1fr 1fr';shop.style.gridTemplateRows='1fr';
     place('tip',4,sy-10,VW-8);place('dots',4,sy-16,VW-8);ax=4;ay=TOPY;aw=VW-8;ah=sy-12-TOPY}
   else{const sw=Math.min(62,Math.max(50,Math.round(VW*.26))),sx=VW-sw-4,sh=VH-TOPY-6;const shop=$('#shop');place(shop,sx,TOPY,sw,sh);shop.style.gridTemplateColumns='1fr';shop.style.gridTemplateRows='1fr 1fr 1fr';
     place('tip',4,VH-10,sx-8);place('dots',4,VH-15,sx-8);ax=4;ay=TOPY;aw=sx-8;ah=VH-TOPY-12}
   if(artSC){ax=4;ay=4;aw=VW-8;ah=VH-6;TOPY=0}
-  place('stageTag',VW-74,19,70);$('#stageTag').style.textAlign='right';
+  place('stageTag',VW-74,26,70);place('rebirth',4,23,64,9);$('#stageTag').style.textAlign='right';
   const Umax=Math.floor(Math.min((aw-4)/1.08,(ah-6)/1.27));bowlL=bowlLevel();U=Math.floor(Umax*sizeF(bowlL));
   TH=Math.max(3,Math.round(Umax*.032*Math.max(.8,sizeF(bowlL))));PT=Math.max(1.5,Math.round(Umax*.012*2)/2);R0=Math.max(3.5,Umax*.034)*coinF(bowlL);if(R0<2.2)R0=2.2;
   BX0=Math.round(ax+(aw-U)/2);BY0=Math.round(ay+(ah-U*1.24)/2+U*.31);G=2.5*U;KICK=Math.sqrt(2*G*U*.5);
@@ -269,11 +278,11 @@ function play(){closeMenu();S.v.started=true;S.save();state='play';hud.hidden=fa
   if(away>90){const gain=Math.floor(away*S.v.rate*.5);if(gain>0){state='away';
       menu({html:`<h2>WELCOME BACK</h2><p>Your coins kept bouncing while you were gone.</p><div class="big">+$${fmtS(gain)}</div>`,items:[{t:'COLLECT',fn:()=>{S.v.cash+=gain;S.v.total+=gain;S.save();closeMenu();state='play';hudText()}}]})}}
 }
-function newGame(){const snd=S.v.sound;Object.assign(S.v,{started:true,cash:20,earned:0,stage:1,coins:[0],pads:1,bought:0,merges:0,total:0,rate:0,top:0,items:{b:[0,0,0,0,0,0],d:[0,0,0,0,0,0]},eggs:0,luck:0,pending:[],hatched:0});S.v.sound=snd;S.save();
+function newGame(){const snd=S.v.sound;Object.assign(S.v,{started:true,cash:20,earned:0,stage:1,coins:[0],pads:1,bought:0,merges:0,total:0,rate:0,top:0,items:{b:[0,0,0,0,0,0],d:[0,0,0,0,0,0]},eggs:0,luck:0,pending:[],hatched:0,equip:-1,gems:0,rebirths:0,shop:{pad:0,cash:0,tier:0,luck:0,egg:0}});S.v.sound=snd;S.save();
   room=0;roomP=0;resize();buildBg();loadField();spawnEggs();drawIcons();awaySec=0;sel=1;play()}
 const soundItem=()=>({t:'SOUND',v:()=>SOUND_NAMES[S.v.sound],adj:d=>{S.v.sound=(S.v.sound+d+3)%3;SND.mode=S.v.sound;S.save()}});
 function pause(){if(state!=='play')return;state='pause';SND.pause(true);
-  menu({html:'<h2>PAUSED</h2>',items:[{t:'RESUME',fn:resume},soundItem(),{t:'HOW TO PLAY',fn:()=>how(pause2)},{t:'TITLE',fn:()=>{SND.pause(false);title()}}],back:resume})}
+  menu({html:'<h2>PAUSED</h2>',items:[{t:'RESUME',fn:resume},{t:'REBIRTH · GEM SHOP',fn:()=>{SND.pause(false);closeMenu();state='play';openRebirth()}},soundItem(),{t:'HOW TO PLAY',fn:()=>how(pause2)},{t:'TITLE',fn:()=>{SND.pause(false);title()}}],back:resume})}
 function pause2(){state='play';pause()}
 function resume(){closeMenu();state='play';SND.pause(false)}
 function title(){state='title';SND.stop();hud.hidden=true;if(PANEL)PANEL.clear();
@@ -335,10 +344,10 @@ function stepEggs(dt){if(E.shk>0)E.shk-=dt;for(let i=eggParts.length-1;i>=0;i--)
       if(i===0&&e.x>=target&&!reveal){e.ph='wob';e.t=0;e.tick=0}}
     else if(e.ph==='wob'){e.t+=dt;e.tick-=dt;if(e.tick<=0){e.tick=e.t>.6?.07:.15;SFX.wob()}if(e.t>.55&&!e.cr){e.cr=1;SFX.crack()}if(e.t>.9&&e.cr<2){e.cr=2;SFX.crack()}if(e.t>=1.25)hatch(e)}}
   if(E.moving)E.belt=(E.belt||0)+sp*dt}
-function hatch(e){eggQ.shift();S.v.pending.shift();S.v.items[e.k][e.r]++;S.v.hatched++;multC=mult();const x=E.hx,y=E.ey-E.bh/2-E.eh/2;
+function hatch(e){eggQ.shift();S.v.pending.shift();S.v.items[e.k][e.r]++;S.v.hatched++;const eq=e.k==='b'&&e.r>S.v.equip;if(eq)S.v.equip=e.r;multC=mult();const x=E.hx,y=E.ey-E.bh/2-E.eh/2;
   for(let i=0;i<22;i++){const an=rnd()*Math.PI*2,sp=EA.h*(.4+rnd()*.8);eggParts.push({x,y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-EA.h*.5,l:.5+rnd()*.5,c:i%3?'#f4eadc':i%2?'#cdbf9e':RAR[e.r].c,s:rnd()<.4?2:1})}
   reveal={k:e.k,r:e.r,t:0};const it=ITEMS[e.k],rv=$('#reveal');
-  rv.innerHTML=`<i style="color:${RAR[e.r].c}">${RAR[e.r].n} ${it.t}</i><b>${it.names[e.r]}</b><em>+${pct(it.bonus[e.r])} COINS · NOW ×${fmtM(multC)}</em>`;rv.classList.remove('go');void rv.offsetWidth;rv.classList.add('go');
+  rv.innerHTML=`<i style="color:${RAR[e.r].c}">${RAR[e.r].n} ${it.t}</i><b>${it.names[e.r]}</b><em>${e.k==='b'?(eq?'EQUIPPED! ':'KEPT IN THE LIBRARY · '):''}+${pct(it.bonus[e.r])} COINS · NOW ×${fmtM(multC)}</em>`;rv.classList.remove('go');void rv.offsetWidth;rv.classList.add('go');
   SFX.hatch(e.r);if(e.r>=4){shake=.3;banner(RAR[e.r].n+'!')}syncCoins();S.save();hudText()}
 function eggHud(){const o=odds();$('#eggInfo').innerHTML=`<b>LUCK LV ${S.v.luck}</b> · COINS ×${fmtM(multC)}<br>`+o.map((v,r)=>`<span style="color:${RAR[r].c}">${RAR[r].n.slice(0,4)} ${pctO(v)}</span>`).join('');
   const rb=$('#rollBtn');rb.classList.toggle('off',S.v.cash<eggCost());const sp=$('span',rb),pr='$'+fmtS(eggCost());if(sp.textContent!==pr)sp.textContent=pr}
@@ -388,39 +397,60 @@ function drawIncubator(){const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.rou
   /* the slot the eggs come out of */
   r(mx+mw-3,E.ey-E.bh/2-E.eh-2,4,E.eh+2,'#141826');r(mx+mw-2,E.ey-E.bh/2-E.eh-1,2,E.eh,'#05040a');
   r(mx+4,mb,3,4,'#3a404c');r(mx+mw-7,mb,3,4,'#3a404c')}
-/* in the bowl room: droppers sit on the coin belt and extra conveyors run on the right, coloured by their rarity */
+/* in the bowl room: droppers sit on the coin belt, coloured by their rarity (the belt itself wears the equipped conveyor's colours) */
 function drawExtras(){const bg=beltGeom(),best=k=>{for(let r=5;r>=0;r--)if(S.v.items[k][r])return r;return-1};
   const nb=S.v.items.b.reduce((a,b)=>a+b,0),nd=S.v.items.d.reduce((a,b)=>a+b,0);
-  if(nb){const br=best('b'),cx2=BX0+U*.5;g.save();g.translate(cx2*2,0);g.scale(-1,1);drawMachine({mirror:true,stripe:br===5?`hsl(${(T*120)%360},90%,60%)`:RAR[br].c});g.restore();
-    const[mx]=toPx(.98,0);ptext(mx,bg.y-U*.24,'x'+nb,RAR[br].c)}
   if(nd){const list=[];for(let r=5;r>=0&&list.length<6;r--)for(let n=0;n<S.v.items.d[r]&&list.length<6;n++)list.push(r);const ds=Math.max(4,Math.round(U*.05)),L=bg.x1-bg.x0;
     list.forEach((rr,i)=>{const x=Math.round(bg.x0+L*(i+.5)/list.length-ds/2),y=Math.round(bg.y-bg.h/2-ds-3),col=rr===5?`hsl(${(T*120+i*40)%360},90%,62%)`:RAR[rr].c;
       g.fillStyle='#141826';g.fillRect(x-1,y-1,ds+2,ds+2);g.fillStyle=col;g.fillRect(x,y,ds,ds);g.fillStyle='rgba(255,255,255,.45)';g.fillRect(x,y,ds,1);g.fillStyle='#3a404c';g.fillRect(x+ds/2-1,y+ds,2,2);
       if(((T*1.5+i*.37)%2)<.1){g.fillStyle='#fff6c0';g.fillRect(x+ds/2-1,y+ds+3,2,1)}});
     if(nd>6)ptext(bg.x1-2,bg.y-bg.h/2-Math.max(4,Math.round(U*.05))-10,'+'+(nd-6),'#fff')}}
 /* the egg library: every conveyor and dropper you have hatched, the rarest first, and the ones still to find */
-function openLib(){libOpen=true;let h=`<h2>EGG LIBRARY</h2><p class="libsum">COINS ×${fmtM(multC)} = STAGE ×${fmtM(stageMult())} · CONVEYORS +${pct(itemSum('b'))} · DROPPERS +${pct(itemSum('d'))}</p><div class="libgrid">`;
-  for(let r=5;r>=0;r--)for(const k of['b','d']){const n=S.v.items[k][r],it=ITEMS[k];
-    h+=`<div class="tile${n?'':' none'}" style="--rc:${RAR[r].c}"><img src="${itemURL(k,r)}" alt=""><b>${n?it.names[r]:'???'}</b><i>${RAR[r].n} ${it.t}</i><em>${n?'×'+n+' · +'+pct(it.bonus[r]*n):'+'+pct(it.bonus[r])+' each'}</em></div>`}
-  h+=`</div><p class="foot">${S.v.hatched} HATCHED${eggQ.length?' · '+eggQ.length+' ON THE BELT':''} · ▲▼ SCROLL</p>`;
-  menu({cls:'lib',html:h,items:[{t:'BACK',fn:closeLib}],back:closeLib})}
+function openLib(keep){libOpen=true;const st=keep&&$('.libgrid')?$('.libgrid').scrollTop:0;
+  let h=`<h2>EGG LIBRARY</h2><p class="libsum">COINS ×${fmtM(multC)} · CONVEYOR +${pct(convBonus())} · DROPPERS +${pct(itemSum('d'))} · GEMS ×${fmtM(gemMult())}</p><div class="libgrid">`;
+  for(let r=5;r>=0;r--)for(const k of['b','d']){const n=S.v.items[k][r],it=ITEMS[k],eq=k==='b'&&S.v.equip===r;
+    const em=!n?'+'+pct(it.bonus[r])+(k==='b'?' equipped':' each'):k==='b'?(eq?'EQUIPPED · +'+pct(it.bonus[r]):'×'+n+' · TAP TO EQUIP'):'×'+n+' · +'+pct(it.bonus[r]*n);
+    h+=`<div class="tile${n?'':' none'}${eq?' eq':''}" data-k="${k}" data-r="${r}" style="--rc:${RAR[r].c}"><img src="${itemURL(k,r)}" alt=""><b>${n?it.names[r]:'???'}</b><i>${RAR[r].n} ${it.t}</i><em>${em}</em></div>`}
+  h+=`</div><p class="foot">${S.v.hatched} HATCHED${eggQ.length?' · '+eggQ.length+' ON THE BELT':''} · ▲▼ SCROLL · ◀ ▶ CHANGE CONVEYOR</p>`;
+  menu({cls:'lib',html:h,items:[{t:'BACK',fn:closeLib}],back:closeLib});const lg=$('.libgrid');lg.scrollTop=st;
+  $$('.tile',lg).forEach(t=>t.addEventListener('click',()=>{if(t.dataset.k==='b'&&S.v.items.b[+t.dataset.r])equipConv(+t.dataset.r)}))}
+function equipConv(r){if(r===S.v.equip)return;S.v.equip=r;multC=mult();SND.ui.ok();S.save();hudText();openLib(true)}
+function cycleConv(d){const own=[];for(let r=0;r<6;r++)if(S.v.items.b[r])own.push(r);if(!own.length)return;let i=own.indexOf(S.v.equip);i=i<0?0:(i+d+own.length)%own.length;equipConv(own[i])}
 function closeLib(){libOpen=false;closeMenu()}
+
+/* ---------- rebirth and the gem shop ---------- */
+function openRebirth(){if(libOpen||!((state==='play'&&!M)||state==='rebirth'))return;state='rebirth';const n=rebirthGems();SND.ui.ok();
+  menu({cls:'reb',html:`<h2>REBIRTH</h2><p class="gemline">${gemTag()} ${S.v.gems} GEMS · MONEY ×${fmtM(gemMult())}</p>`+(n?`<p>Trade your <b class="y">$${fmtS(S.v.cash)}</b> for</p><div class="big gem">+${n} GEMS</div>`+(VH<200?`<p class="small">Money, stage, coins and pads reset. Eggs, luck, gems and upgrades stay.</p>`:`<p>The more money you hold, the more gems. Every gem you keep adds ×0.1 to your money.</p><p class="small">Starts a new run: money, stage, coins and pads reset. Your eggs, luck, gems and gem shop upgrades stay.</p>`)
+      :`<p>Hold at least <b class="y">$10K</b> to rebirth.<br>$${fmtS(S.v.cash)} now.</p><p class="small">The more money you hold, the more gems you get. Gems multiply your money and buy upgrades.</p>`),
+    items:(n?[{t:'REBIRTH FOR '+n+' GEMS',fn:doRebirth}]:[]).concat([{t:'GEM SHOP',fn:openShop},{t:'BACK',fn:closeRebirth}]),back:closeRebirth})}
+function closeRebirth(){closeMenu();state='play';hudText()}
+function doRebirth(){const n=rebirthGems();if(!n)return;S.v.gems+=n;S.v.rebirths++;const snd=S.v.sound;
+  Object.assign(S.v,{cash:startCash(),earned:0,stage:1,coins:[0],pads:1,bought:0,merges:0,top:0});S.v.coins=[newTier()];S.v.sound=snd;
+  room=0;roomP=0;resize();buildBg();loadField();drawIcons();closeMenu();state='play';S.save();SFX.rebirth();shake=.4;
+  banner(`REBIRTH ${S.v.rebirths}!<br>+${n} GEMS · MONEY ×${fmtM(gemMult())}`);
+  for(let i=0;i<60;i++){const an=rnd()*Math.PI*2,[cx,cy]=toPx(.5,.45);parts.push({x:cx,y:cy,vx:Math.cos(an)*U*(.4+rnd()),vy:Math.sin(an)*U*(.4+rnd()),l:.6+rnd()*.5,c:pick(['#c58aff','#7ae0ff','#fff','#ff7ad8'])})}hudText()}
+function openShop(i){const items=SHOP.map(it=>({t:`${it.n} LV ${S.v.shop[it.id]}`,v:()=>'◆ '+fmtS(shopCost(it)),fn:()=>buyShop(it)}));items.push({t:'BACK',fn:openRebirth2});
+  menu({cls:'reb',html:`<h2>GEM SHOP</h2><p class="gemline">${gemTag()} ${S.v.gems} GEMS · MONEY ×${fmtM(gemMult())}</p>${VH<200?'':'<p class="small">Gems you spend no longer multiply your money.</p>'}<p class="small" id="shopDesc"></p>`,items,i:i||0,back:openRebirth2});shopDesc()}
+function shopDesc(){const d=$('#shopDesc');if(d&&M){const it=SHOP[M.i];d.textContent=it?it.d+'.':''}}
+function openRebirth2(){openRebirth()}
+function buyShop(it){const c=shopCost(it),i=SHOP.indexOf(it);if(S.v.gems<c){SFX.no();return}S.v.gems-=c;S.v.shop[it.id]++;multC=mult();S.save();SFX.luck();drawIcons();openShop(i);hudText()}
+const gemTag=()=>'<i class="gemi"></i>';
 
 /* ---------- the HUD and the second screen ---------- */
 let lastHud='';
 function hudText(){const goal=goalOf(S.v.stage),e=Math.min(S.v.earned,goal);$('#goalFill').style.width=(e/goal*100).toFixed(1)+'%';
-  $('#goalTxt').textContent=fmtS(e)+' / '+fmtS(goal);$('#cashTxt').textContent=fmtS(S.v.cash);$('#stageTag').textContent='STAGE '+S.v.stage+' · ×'+fmtM(multC);
+  $('#goalTxt').textContent=fmtS(e)+' / '+fmtS(goal);$('#cashTxt').textContent=fmtS(S.v.cash);$('#stageTag').textContent='STAGE '+S.v.stage+' · ×'+fmtM(multC);const rg=rebirthGems(),rt=`<i class="gemi"></i>${fmtS(S.v.gems)}<b>${rg?'REBIRTH +'+fmtS(rg):'REBIRTH'}</b>`,rb=$('#rebirth');if(rb.innerHTML!==rt)rb.innerHTML=rt;rb.classList.toggle('ready',rg>0);
   $$('.card').forEach((c,i)=>{const o=offer(kinds()[i]);c.classList.toggle('off',!o.ok);c.classList.toggle('hot',i===sel);const p=$('.price',c);if(p.textContent!==o.price)p.textContent=o.price});
   drawMergeIcon();
   let tip='REACH THE GOAL!';if(S.v.total<1)tip='COINS PAY WHEN THEY HIT A PAD';else if(S.v.pads<2&&offer('pad').ok)tip='ADD A PAD!';else if(S.v.pads===slotsAt(bowlL)-1&&offer('pad').ok)tip='ONE MORE PAD AND THE BOWL GROWS!';
   else if(S.v.bought<3&&offer('coin').ok)tip='ADD MORE COINS!';else if(merging.length)tip='MERGING!';else if(S.v.eggs<1&&S.v.cash>=eggCost())tip='SWIPE RIGHT FOR EGGS ▶';
   if(room)tip=eggQ.length?(eggQ[0].ph==='wob'?'HATCHING…':eggQ.length+' EGG'+(eggQ.length>1?'S':'')+' ON THE BELT'):S.v.cash>=eggCost()?'PRESS ROLL FOR AN EGG!':S.v.luck<1&&S.v.cash>=luckCost()?'LUCK UP FOR RARER EGGS':'EGGS MULTIPLY YOUR COINS';
   $('#tip').textContent=tip;eggHud();
-  if(PANEL){const rows=[['STAGE',S.v.stage],['PER SEC','$'+fmtS(S.v.rate)],['COINS',count()],['PADS',S.v.pads+' / '+slotsAt(bowlL)],['BOWL','SIZE '+bowlL],['COINS ×',fmtM(multC)],['EGGS',S.v.hatched],['BEST COIN',tierOf(S.v.top).n]],k=JSON.stringify(rows);if(k!==lastHud){lastHud=k;PANEL.rows(rows)}}}
+  if(PANEL){const rows=[['STAGE',S.v.stage],['PER SEC','$'+fmtS(S.v.rate)],['COINS',count()],['PADS',S.v.pads+' / '+slotsAt(bowlL)],['BOWL','SIZE '+bowlL],['COINS ×',fmtM(multC)],['EGGS',S.v.hatched],['GEMS',S.v.gems],['BEST COIN',tierOf(S.v.top).n]],k=JSON.stringify(rows);if(k!==lastHud){lastHud=k;PANEL.rows(rows)}}}
 
 /* ---------- buttons ---------- */
 const moveSel=d=>{sel=(sel+d+3)%3;SND.ui.tick();hudText()};
-onBtn=(b,d)=>{if(M){if(libOpen&&d&&(b==='up'||b==='down')){const lg=$('.libgrid');if(lg)lg.scrollTop+=(b==='up'?-1:1)*lg.clientHeight*.5;SND.ui.tick();return}if(d)menuInput(b);return}
+onBtn=(b,d)=>{if(M){if(d&&(b==='up'||b==='down')&&$('#shopDesc')){menuInput(b);shopDesc();return}if(libOpen&&d&&(b==='left'||b==='right')){cycleConv(b==='left'?-1:1);return}if(libOpen&&d&&(b==='up'||b==='down')){const lg=$('.libgrid');if(lg)lg.scrollTop+=(b==='up'?-1:1)*lg.clientHeight*.5;SND.ui.tick();return}if(d)menuInput(b);return}
   if(b==='a')aHeld=d?.42:0;
   if(!d||state!=='play')return;
   if(b==='start'){pause();return}
@@ -428,6 +458,7 @@ onBtn=(b,d)=>{if(M){if(libOpen&&d&&(b==='up'||b==='down')){const lg=$('.libgrid'
   else if(b==='a')buy(kinds()[sel]);else if(b==='b'){if(!room)bump()}else if(b==='select')goRoom(room?0:1)};
 $$('.card').forEach((c,i)=>c.addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();if(state!=='play'||M)return;sel=i;buy(kinds()[i])}));
 $('#rollBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SND.unlock();if(state!=='play'||M)return;sel=0;buy('egg')});
+$('#rebirth').addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();openRebirth()});
 $('#roomTab').addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();if(state!=='play'||M)return;goRoom(room?0:1)});
 /* swipe: drag the screen right for the egg room, left to go back; a plain tap bumps the bowl */
 let drag=null;
@@ -445,8 +476,8 @@ function step(dt){T+=dt;if(shake>0)shake-=dt;if(bumpCD>0)bumpCD-=dt;
   for(const p of pads)if(p.fl>0)p.fl-=dt*5;if(growT>0)growT=Math.max(0,growT-dt/.8);
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=G*.6*dt}
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.y-=dt*16*(1-f.t);if(f.t>=1)floats.splice(i,1)}
+  if(S.v.started){saveT+=dt;if(saveT>=4){saveT=0;syncCoins();S.save()}}
   if(state==='play'){rateT+=dt;if(rateT>=1){S.v.rate=S.v.rate*.85+rateAcc/rateT*.15;rateAcc=0;rateT=0}
-    saveT+=dt;if(saveT>6){saveT=0;syncCoins();S.save()}
     if(aHeld>0&&held.a){aHeld-=dt;if(aHeld<=0){aHeld=.14;if(kinds()[sel]!=='lib')buy(kinds()[sel],true)}}}}
 
 /* ---------- drawing ---------- */
@@ -469,7 +500,7 @@ function drawGlass(){const bg=beltGeom();for(const s of glass){const x=Math.roun
 function drawBowl(){g.drawImage(bgC,0,0);const sx=shake>0?Math.round((rnd()-.5)*3):0,sy=shake>0?Math.round((rnd()-.5)*2):0;g.save();g.translate(sx,sy);
   /* while the bowl grows, everything in it is drawn from its old size up to the new one */
   if(growT>0&&growFrom){const e=1-growT,k=1-Math.pow(1-e,3),r=growFrom.r,sc=lerp(r,1,k),tx=(1-k)*(growFrom.ox-growFrom.nx*r),ty=(1-k)*(growFrom.oy-growFrom.ny*r);g.transform(sc,0,0,sc,tx,ty)}
-  drawMachine();drawExtras();drawGlass();g.drawImage(bowlC,0,0);
+  drawMachine({stripe:S.v.equip<0?null:S.v.equip===5?`hsl(${(T*120)%360},90%,60%)`:RAR[S.v.equip].c});drawExtras();drawGlass();g.drawImage(bowlC,0,0);
   for(let i=0;i<pads.length;i++){g.drawImage(padSpr[i],0,0);const p=pads[i];if(p.fl>0){g.globalAlpha=Math.min(1,p.fl)*.8;g.strokeStyle='#fff';g.lineWidth=PT*2;g.beginPath();g.moveTo(p.ax,p.ay);g.lineTo(p.bx,p.by);g.stroke();g.globalAlpha=1}}
   for(const c of coins){if(c.lock)continue;const s=coinSpr[c.t];
     if(c.pop>0){const q=1-c.pop,sc=1+Math.exp(-q*5)*Math.cos(q*14)*.7,w=Math.max(1,Math.round(s.width*sc)),h=Math.max(1,Math.round(s.height*(2-sc)*.5+s.height*sc*.5));
@@ -489,8 +520,9 @@ addEventListener('resize',()=>{resize();draw()});
 addEventListener('visibilitychange',()=>{if(document.hidden){syncCoins();S.save();if(state==='play')pause()}});
 addEventListener('pagehide',()=>{syncCoins();S.save()});
 hookConsole('bouncybank','Bouncy Bank',S,{async home(){syncCoins();S.save();try{await S.flush()}catch(e){}return true}});
-resize();loadField();spawnEggs();title();requestAnimationFrame(frame);
-S.init(()=>{SND.mode=S.v.sound;readAway();buildBg();loadField();spawnEggs();drawIcons();if(state==='title')title()});
+function fixSave(){S.v.shop=Object.assign({pad:0,cash:0,tier:0,luck:0,egg:0},S.v.shop||{});if(S.v.equip<0)for(let r=5;r>=0;r--)if(S.v.items.b[r]){S.v.equip=r;break}}
+fixSave();resize();loadField();spawnEggs();title();requestAnimationFrame(frame);
+S.init(()=>{SND.mode=S.v.sound;fixSave();readAway();buildBg();loadField();spawnEggs();drawIcons();if(state==='title')title()});
 window.__bb={get state(){return state},get coins(){return coins},get belt(){return belt},get pads(){return pads},S,step,draw,title,addCoin:(t,ux,uy)=>newCoin(t,ux,uy,0,0),play,newGame,buy,bump,btnSet,offer,hudText,resize,
-  get bowlL(){return bowlL},growBowl,goRoom,get room(){return room},get roomP(){return roomP},get eggQ(){return eggQ},openLib,mult:()=>multC,
+  openRebirth,doRebirth,openShop,rebirthGems,get bowlL(){return bowlL},growBowl,goRoom,get room(){return room},get roomP(){return roomP},get eggQ(){return eggQ},openLib,mult:()=>multC,
   art(sc){artSC=sc||0;state='art';hud.hidden=true;closeMenu();resize()}};
