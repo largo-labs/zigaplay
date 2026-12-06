@@ -463,7 +463,7 @@ function stepMerges(dt){for(let i=merging.length-1;i>=0;i--){const m=merging[i];
     if(!m.done){const e=Math.min(1,m.k/MERGE_SPIN),pull=Math.min(1,e*2.2),spin=e*e*13,rr=(1-e)*(1-e);
       [m.a,m.b].forEach((c,j)=>{const ox=m.x+Math.cos(c.ma+spin)*c.md*rr,oy=m.y+Math.sin(c.ma+spin)*c.md*rr;c.x=lerp(c.sx,ox,pull);c.y=lerp(c.sy,oy,pull);
         const tr=m.tr[j];tr.unshift([c.x,c.y]);if(tr.length>7)tr.pop()});
-      if(m.k>=MERGE_SPIN){m.done=true;coins.splice(coins.indexOf(m.a),1);coins.splice(coins.indexOf(m.b),1);const t=m.t+1,n=newCoin(t,m.x,m.y,(rnd()-.5)*U*.2,-U*.7);n.pop=1;m.n=n;
+      if(m.k>=MERGE_SPIN){m.done=true;coins.splice(coins.indexOf(m.a),1);coins.splice(coins.indexOf(m.b),1);const t=Math.max(m.t+1,newTier()),n=newCoin(t,m.x,m.y,(rnd()-.5)*U*.2,-U*.7);n.pop=1;m.n=n;
         for(let k=0;k<26;k++){const an=k/26*Math.PI*2,sp=U*(.6+rnd()*.7);parts.push({x:m.x,y:m.y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,l:.35+rnd()*.3,c:k%3?tierOf(t).c[0]:k%2?tierOf(t).c[1]:'#fff'})}
         for(const c of coins)if(c!==n&&!c.lock){const dx=c.x-m.x,dy=c.y-m.y,d=Math.hypot(dx,dy);if(d<U*.3&&d>0){const f=U*1.2*(1-d/(U*.3));c.vx+=dx/d*f;c.vy+=dy/d*f}}
         if(floats.length<36)floats.push({x:m.x,y:m.y-rad(t)-6,s:'x3',t:0,c:'#ffd23f'});shake=Math.max(shake,.12);
@@ -491,10 +491,13 @@ function bump(){if(bumpCD>0){SFX.no();return}bumpCD=4;shake=.25;SFX.bump();for(c
 
 /* ---------- goals and the game's flow ---------- */
 function reachGoal(){const s=S.v.stage,bonus=Math.round(goalOf(s)*.2);S.v.stage++;S.v.earned=0;S.v.cash+=bonus;SFX.goal();shake=.3;
-  multC=mult();banner(`GOAL REACHED! +$${fmtS(bonus)}<br>STAGE ${S.v.stage} · COINS ×${fmtM(stageMult())}`);buildBg();drawIcons();for(let i=0;i<40;i++)spark(BX0+U*rnd(),BY0+U*.4*rnd(),pick(['#ffd23f','#7ef05e','#fff','#5cbcff']),1.6);S.save();hudText()}
+  multC=mult();banner(`GOAL REACHED! +$${fmtS(bonus)}<br>STAGE ${S.v.stage} · COINS ×${fmtM(stageMult())}`);buildBg();drawIcons();for(let i=0;i<40;i++)spark(BX0+U*rnd(),BY0+U*.4*rnd(),pick(['#ffd23f','#7ef05e','#fff','#5cbcff']),1.6);upgradeCoins();S.save();hudText()}
+/* when new coins come out a tier better, older coins below it can never be bought again, so they move up to the new tier and can still be merged */
+function upgradeCoins(){const t=newTier();let n=0;for(const c of coins)if(c.t<t){if(!c.lock){c.t=t;c.r=rad(t);c.pop=1;for(let k=0;k<8;k++)spark(c.x,c.y,k%2?tierOf(t).c[0]:'#fff',.9)}else c.up=true;n++}
+  for(const b of belt)if(b.t<t){b.t=t;n++}if(n){setTimeout(()=>banner(`${n} COIN${n>1?'S':''} UPGRADED<br>TO ${tierOf(t).n}!`),1900);syncCoins();S.save()}}
 function banner(t){const b=$('#banner');b.innerHTML=t;b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
 function loadField(){multC=mult();if(bowlLevel()!==bowlL)resize();coins=[];belt=[];merging=[];floats=[];parts=[];const list=S.v.coins;
-  list.forEach((t,i)=>{const ux=.2+rnd()*.6,uy=.25+rnd()*.5;newCoin(Math.max(0,t|0),BX0+ux*U,BY0+uy*U,(rnd()-.5)*U*.4,0)});buildPads()}
+  list.forEach((t,i)=>{const ux=.2+rnd()*.6,uy=.25+rnd()*.5;newCoin(Math.max(newTier(),t|0),BX0+ux*U,BY0+uy*U,(rnd()-.5)*U*.4,0)});buildPads()}
 function play(){closeMenu();S.v.started=true;S.save();state='play';hud.hidden=false;SND.play(SONG);hudText();
   const away=awaySec;awaySec=0;
   if(away>90){const gain=Math.floor(away*S.v.rate*.5);if(gain>0){state='away';
@@ -655,7 +658,7 @@ function openShop(i){const items=SHOP.map(it=>({t:`${it.n} LV ${S.v.shop[it.id]}
   menu({cls:'reb',html:`<h2>GEM SHOP</h2><p class="gemline">${gemTag()} ${S.v.gems} GEMS · MONEY ×${fmtM(gemMult())}</p>${VH<200?'':'<p class="small">Gems you spend no longer multiply your money.</p>'}<p class="small" id="shopDesc"></p>`,items,i:i||0,back:openRebirth2});shopDesc()}
 function shopDesc(){const d=$('#shopDesc');if(d&&M){const it=SHOP[M.i];d.textContent=it?it.d+'.':''}}
 function openRebirth2(){openRebirth()}
-function buyShop(it){const c=shopCost(it),i=SHOP.indexOf(it);if(S.v.gems<c){SFX.no();return}S.v.gems-=c;S.v.shop[it.id]++;multC=mult();S.save();SFX.luck();drawIcons();openShop(i);hudText()}
+function buyShop(it){const c=shopCost(it),i=SHOP.indexOf(it);if(S.v.gems<c){SFX.no();return}S.v.gems-=c;S.v.shop[it.id]++;multC=mult();if(it.id==='tier')upgradeCoins();S.save();SFX.luck();drawIcons();openShop(i);hudText()}
 const gemTag=()=>'<i class="gemi"></i>';
 
 /* ---------- the HUD and the second screen ---------- */
