@@ -448,11 +448,27 @@ function resetRun(n){const snd=S.v.sound;
   room=0;roomP=0;bowlL=0;resize();buildBg();loadField();drawIcons();closeMenu();state='play';S.save();SFX.rebirth();shake=.4;multC=mult();
   banner(n?`REBIRTH ${S.v.rebirths}!<br>+${n} GEMS · MONEY ×${fmtM(gemMult())}`:'NEW RUN!');if(!n){hudText();return}
   for(let i=0;i<60;i++){const an=rnd()*Math.PI*2,[cx,cy]=toPx(.5,.45);parts.push({x:cx,y:cy,vx:Math.cos(an)*U*(.4+rnd()),vy:Math.sin(an)*U*(.4+rnd()),l:.6+rnd()*.5,c:pick(['#c58aff','#7ae0ff','#fff','#ff7ad8'])})}hudText()}
-function openShop(i){const items=SHOP.map(it=>({t:`${it.n} LV ${S.v.shop[it.id]}`,v:()=>'◆ '+fmtS(shopCost(it)),fn:()=>buyShop(it)}));items.push({t:'BACK',fn:openRebirth2});
-  menu({cls:'reb',html:`<h2>GEM SHOP</h2><p class="gemline">${gemTag()} ${S.v.gems} GEMS · MONEY ×${fmtM(gemMult())}</p>${VH<200?'':'<p class="small">Gems you spend no longer multiply your money.</p>'}<p class="small" id="shopDesc"></p>`,items,i:i||0,back:openRebirth2});shopDesc()}
+/* the gem shop buys ×1, ×10, ×100, as many as you can afford (MAX), or any amount you type */
+let shopQ=1,shopCustom='';const SHOPQ=[1,10,100,'max'];
+const lvCost=(it,L)=>Math.round(it.base*Math.pow(2,L));
+function shopPlan(it){const want=shopQ==='max'?Infinity:Math.max(1,Math.floor(shopQ)||1),L0=S.v.shop[it.id];let n=0,c=0;
+  while(n<want&&n<100000){const k=lvCost(it,L0+n);if(!isFinite(k)||c+k>S.v.gems)break;c+=k;n++}
+  if(n===0&&shopQ!=='max'){let full=0;for(let j=0;j<Math.min(want,2000);j++)full+=lvCost(it,L0+j);return{n:0,want,c:full}}
+  if(n===0)return{n:0,want:1,c:lvCost(it,L0)};return{n,want,c}}
+function shopVal(it){const pl=shopPlan(it);return(pl.n>1||shopQ!==1?'+'+fmtS(pl.n||pl.want)+' ':'')+'◆ '+fmtS(pl.c)}
+function qtyHtml(){return `<div class="qty">BUY${SHOPQ.map(q=>`<button data-q="${q}" class="${(shopQ===q&&!shopCustom)?'on':''}">${q==='max'?'MAX':'×'+q}</button>`).join('')}<input id="qtyIn" type="text" inputmode="numeric" maxlength="6" placeholder="#" value="${shopCustom}" class="${shopCustom?'on':''}"></div>`}
+function setQty(q,custom){shopQ=q;shopCustom=custom||'';const i=M?M.i:0;openShop(i)}
+function cycleQty(d){const k=shopCustom?-1:SHOPQ.indexOf(shopQ);setQty(SHOPQ[(k+d+SHOPQ.length)%SHOPQ.length])}
+function openShop(i){const items=SHOP.map(it=>({t:`${it.n} LV ${S.v.shop[it.id]}`,v:()=>shopVal(it),fn:()=>buyShop(it)}));items.push({t:'BACK',fn:openRebirth2});
+  menu({cls:'reb',html:`<h2>GEM SHOP</h2><p class="gemline">${gemTag()} ${S.v.gems} GEMS · MONEY ×${fmtM(gemMult())}</p>${VH<200?'':'<p class="small">Gems you spend no longer multiply your money.</p>'}${qtyHtml()}<p class="small" id="shopDesc"></p>`,items,i:i||0,back:openRebirth2});shopDesc();
+  $$('.qty button').forEach(b=>b.addEventListener('click',()=>{SND.ui.tick();setQty(b.dataset.q==='max'?'max':+b.dataset.q)}));
+  const inp=$('#qtyIn');if(inp){
+    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape')inp.blur()});inp.addEventListener('keyup',e=>e.stopPropagation());
+    inp.addEventListener('input',()=>{const v=inp.value.replace(/[^0-9]/g,'').slice(0,6);inp.value=v;shopCustom=v;if(+v>0){shopQ=+v;inp.classList.add('on');$$('.qty button').forEach(b=>b.classList.remove('on'))}menuMark()});
+    inp.addEventListener('change',()=>{if(!(+inp.value>0)){shopCustom='';if(typeof shopQ!=='string'&&!SHOPQ.includes(shopQ))shopQ=1}openShop(M?M.i:0)})}}
 function shopDesc(){const d=$('#shopDesc');if(d&&M){const it=SHOP[M.i];d.textContent=it?it.d+'.':''}}
 function openRebirth2(){openRebirth()}
-function buyShop(it){const c=shopCost(it),i=SHOP.indexOf(it);if(S.v.gems<c){SFX.no();return}S.v.gems-=c;S.v.shop[it.id]++;multC=mult();if(it.id==='tier')upgradeCoins();S.save();SFX.luck();drawIcons();openShop(i);hudText()}
+function buyShop(it){const i=SHOP.indexOf(it),pl=shopPlan(it);if(pl.n<1){SFX.no();return}S.v.gems-=pl.c;S.v.shop[it.id]+=pl.n;multC=mult();if(it.id==='tier')upgradeCoins();S.save();SFX.luck();drawIcons();openShop(i);hudText()}
 const gemTag=()=>'<i class="gemi"></i>';
 
 /* ---------- the HUD and the second screen ---------- */
@@ -469,7 +485,7 @@ function hudText(){const goal=goalOf(S.v.stage),e=Math.min(S.v.earned,goal);$('#
 
 /* ---------- buttons ---------- */
 const moveSel=d=>{sel=(sel+d+3)%3;SND.ui.tick();hudText()};
-onBtn=(b,d)=>{if(M){if(d&&(b==='up'||b==='down')&&$('#shopDesc')){menuInput(b);shopDesc();return}if(libOpen&&d&&(b==='left'||b==='right')){cycleConv(b==='left'?-1:1);return}if(libOpen&&d&&(b==='up'||b==='down')){const lg=$('.libgrid');if(lg)lg.scrollTop+=(b==='up'?-1:1)*lg.clientHeight*.5;SND.ui.tick();return}if(d)menuInput(b);return}
+onBtn=(b,d)=>{if(M){if(d&&(b==='up'||b==='down')&&$('#shopDesc')){menuInput(b);shopDesc();return}if(d&&(b==='left'||b==='right')&&$('#shopDesc')){cycleQty(b==='left'?-1:1);return}if(libOpen&&d&&(b==='left'||b==='right')){cycleConv(b==='left'?-1:1);return}if(libOpen&&d&&(b==='up'||b==='down')){const lg=$('.libgrid');if(lg)lg.scrollTop+=(b==='up'?-1:1)*lg.clientHeight*.5;SND.ui.tick();return}if(d)menuInput(b);return}
   if(b==='a'){if(d){if(!M&&state==='play')startHold(kinds()[sel],'key')}else if(hold&&hold.by==='key')hold=null}
   if(!d||state!=='play')return;
   if(b==='start'){pause();return}
