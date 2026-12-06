@@ -341,8 +341,8 @@ function eggIcons(cards){let x=cards[0].getContext('2d');x.clearRect(0,0,22,12);
 function spawnEggs(){eggQ=(S.v.pending||[]).map((p,i)=>({k:p[0],r:p[1],x:-i*E.es*1.5,ph:'ride',t:0}));reveal=null}
 function stepEggs(dt){if(E.shk>0)E.shk-=dt;for(let i=eggParts.length-1;i>=0;i--){const p=eggParts[i];p.l-=dt;if(p.l<=0){eggParts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=EA.h*2*dt}
   if(reveal){reveal.t+=dt;if(reveal.t>=2.4)reveal=null}$('#eggInfo').style.opacity=reveal&&reveal.t<2.1?0:1;
-  /* eggs only move while the egg room is on screen, so no hatch is missed */
-  if(roomP<.5||state!=='play')return;E.moving=false;const target=E.hx-E.x0,sp=E.es*4.5;
+  /* the egg conveyor keeps rolling and hatching wherever you are; a hatch you don't see is announced in the bowl room */
+  if(state!=='play')return;E.moving=false;const target=E.hx-E.x0,sp=E.es*4.5;
   for(let i=0;i<eggQ.length;i++){const e=eggQ[i];if(e.ph==='ride'){const lim=i?eggQ[i-1].x-E.es*1.5:target,nx=Math.min(e.x+sp*dt,lim,target);if(nx>e.x)E.moving=true;e.x=nx;
       if(i===0&&e.x>=target&&!reveal){e.ph='wob';e.t=0;e.tick=0}}
     else if(e.ph==='wob'){e.t+=dt;e.tick-=dt;if(e.tick<=0){e.tick=e.t>.6?.07:.15;SFX.wob()}if(e.t>.55&&!e.cr){e.cr=1;SFX.crack()}if(e.t>.9&&e.cr<2){e.cr=2;SFX.crack()}if(e.t>=1.25)hatch(e)}}
@@ -351,7 +351,7 @@ function hatch(e){eggQ.shift();S.v.pending.shift();S.v.items[e.k][e.r]++;S.v.hat
   for(let i=0;i<22;i++){const an=rnd()*Math.PI*2,sp=EA.h*(.4+rnd()*.8);eggParts.push({x,y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-EA.h*.5,l:.5+rnd()*.5,c:i%3?'#f4eadc':i%2?'#cdbf9e':RAR[e.r].c,s:rnd()<.4?2:1})}
   reveal={k:e.k,r:e.r,t:0};const it=ITEMS[e.k],rv=$('#reveal');
   rv.innerHTML=`<i style="color:${RAR[e.r].c}">${RAR[e.r].n} ${it.t}</i><b>${it.names[e.r]}</b><em>${e.k==='b'?(eq?'EQUIPPED! ':'KEPT IN THE LIBRARY · '):''}+${pct(it.bonus[e.r])} COINS · NOW ×${fmtM(multC)}</em>`;rv.classList.remove('go');void rv.offsetWidth;rv.classList.add('go');
-  SFX.hatch(e.r);if(e.r>=4){shake=.3;banner(RAR[e.r].n+'!')}syncCoins();S.save();hudText()}
+  SFX.hatch(e.r);if(room!==1){banner(`<span style="color:${RAR[e.r].c}">${RAR[e.r].n}</span> ${it.names[e.r].toUpperCase()}${e.k==='b'&&eq?' EQUIPPED':''}!<br>COINS ×${fmtM(multC)}`)}else if(e.r>=4){shake=.3;banner(RAR[e.r].n+'!')}syncCoins();S.save();hudText()}
 function eggHud(){const o=odds();$('#eggInfo').innerHTML=`<b>LUCK LV ${S.v.luck}</b> · COINS ×${fmtM(multC)}<br>`+o.map((v,r)=>`<span style="color:${RAR[r].c}">${RAR[r].n.slice(0,4)} ${pctO(v)}</span>`).join('');
   const rb=$('#rollBtn');rb.classList.toggle('off',S.v.cash<eggCost());const sp=$('span',rb),pr='$'+fmtS(eggCost());if(sp.textContent!==pr)sp.textContent=pr}
 function buildBg2(){bg2C=mkCanvas(VW,VH);const b=bg2C.getContext('2d');const gr=b.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#2c1f46');gr.addColorStop(.7,'#1a1230');gr.addColorStop(1,'#0e0a1c');b.fillStyle=gr;b.fillRect(0,0,VW,VH);
