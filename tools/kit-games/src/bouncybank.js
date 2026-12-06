@@ -71,8 +71,8 @@ const bowlLevel=()=>{let L=1;while(S.v.pads>=slotsAt(L))L++;return L};
 function slotList(L){const out=[];BASE.forEach((b,si)=>{const n=b+L-1,[ax,ay]=PTS[si],[bx,by]=PTS[si+1];for(let j=0;j<n;j++){const t0=j/n+(j?.03:.07),t1=(j+1)/n-(j<n-1?.03:.07);
     out.push({si,t0,t1,my:ay+(by-ay)*(t0+t1)/2,mx:ax+(bx-ax)*(t0+t1)/2})}});
   return out.sort((p,q)=>(q.my-p.my)||(Math.abs(p.mx-.5)-Math.abs(q.mx-.5))||(p.mx-q.mx))}
-/* how big the bowl is on screen for each size, and how small the coins get once it already fills the screen */
-const sizeF=L=>Math.min(1,.7+.075*(L-1)),coinF=L=>L<=5?1:Math.max(.45,Math.pow(.9,L-5));
+/* how big the bowl is on screen for each size; the coins get smaller every time it grows, so there is more room for them */
+const sizeF=L=>Math.min(1,.7+.075*(L-1)),coinF=L=>Math.max(.4,Math.pow(.88,L-1));
 let bowlL=1,growT=0,growFrom=null,glass=[];
 
 /* ---------- sound ---------- */
@@ -112,7 +112,7 @@ function resize(){const W=innerWidth||300,H=innerHeight||400;SC=artSC||pickScale
   else{const sw=Math.min(62,Math.max(50,Math.round(VW*.26))),sx=VW-sw-4,sh=VH-TOPY-6;const shop=$('#shop');place(shop,sx,TOPY,sw,sh);shop.style.gridTemplateColumns='1fr';shop.style.gridTemplateRows='1fr 1fr 1fr';
     place('tip',4,VH-10,sx-8);place('dots',4,VH-15,sx-8);ax=4;ay=TOPY;aw=sx-8;ah=VH-TOPY-12}
   if(artSC){ax=4;ay=4;aw=VW-8;ah=VH-6;TOPY=0}
-  place('stageTag',VW-74,26,70);place('rebirth',4,23,64,9);$('#stageTag').style.textAlign='right';
+  place('stageTag',VW-74,26,70);place('rebirth',4,23,64,9);place('gear',70,23,9,9);$('#stageTag').style.textAlign='right';
   const Umax=Math.floor(Math.min((aw-4)/1.08,(ah-6)/1.27));bowlL=bowlLevel();U=Math.floor(Umax*sizeF(bowlL));
   TH=Math.max(3,Math.round(Umax*.032*Math.max(.8,sizeF(bowlL))));PT=Math.max(1.5,Math.round(Umax*.012*2)/2);R0=Math.max(3.5,Umax*.034)*coinF(bowlL);if(R0<2.2)R0=2.2;
   BX0=Math.round(ax+(aw-U)/2);BY0=Math.round(ay+(ah-U*1.24)/2+U*.31);G=2.5*U;KICK=Math.sqrt(2*G*U*.5);
@@ -284,8 +284,12 @@ function play(){closeMenu();S.v.started=true;S.save();state='play';hud.hidden=fa
 function newGame(){const snd=S.v.sound;Object.assign(S.v,{started:true,cash:20,earned:0,stage:1,coins:[0],pads:1,bought:0,merges:0,total:0,rate:0,top:0,items:{b:[0,0,0,0,0,0],d:[0,0,0,0,0,0]},eggs:0,luck:0,pending:[],hatched:0,equip:-1,gems:0,rebirths:0,shop:{pad:0,cash:0,tier:0,luck:0,egg:0}});S.v.sound=snd;S.save();
   room=0;roomP=0;resize();buildBg();loadField();spawnEggs();drawIcons();awaySec=0;sel=1;play()}
 const soundItem=()=>({t:'SOUND',v:()=>SOUND_NAMES[S.v.sound],adj:d=>{S.v.sound=(S.v.sound+d+3)%3;SND.mode=S.v.sound;S.save()}});
-function pause(){if(state!=='play')return;state='pause';SND.pause(true);
-  menu({html:'<h2>PAUSED</h2>',items:[{t:'RESUME',fn:resume},{t:'REBIRTH · GEM SHOP',fn:()=>{SND.pause(false);closeMenu();state='play';openRebirth()}},soundItem(),{t:'HOW TO PLAY',fn:()=>how(pause2)},{t:'TITLE',fn:()=>{SND.pause(false);title()}}],back:resume})}
+/* settings: the gear button, or START */
+function pause(i){if(state!=='play')return;state='pause';SND.pause(true);const le=lastErr();
+  menu({html:'<h2>SETTINGS</h2>'+(le?`<p class="small">Last problem: ${le.replace(/[<>&]/g,'')}</p>`:''),i:i||0,
+    items:[{t:'RESUME',fn:resume},soundItem(),{t:'REBIRTH · GEM SHOP',fn:()=>{SND.pause(false);closeMenu();state='play';openRebirth()}},{t:'RESET RUN',fn:askReset},{t:'HOW TO PLAY',fn:()=>how(pause2)},{t:'TITLE',fn:()=>{SND.pause(false);title()}}],back:resume})}
+function askReset(){menu({html:'<h2>RESET RUN?</h2><p>Money, stage, coins and pads go back to the start of a run.</p><p class="small">Your eggs, luck, gems and gem shop upgrades stay.</p>',
+  items:[{t:'KEEP PLAYING',fn:()=>{state='play';pause(3)}},{t:'RESET RUN',fn:()=>{SND.pause(false);resetRun(0)}}],back:()=>{state='play';pause(3)}})}
 function pause2(){state='play';pause()}
 function resume(){closeMenu();state='play';SND.pause(false)}
 function title(){state='title';SND.stop();hud.hidden=true;if(PANEL)PANEL.clear();
@@ -427,10 +431,12 @@ function openRebirth(){if(libOpen||!((state==='play'&&!M)||state==='rebirth'))re
       :`<p>Hold at least <b class="y">$10K</b> to rebirth.<br>$${fmtS(S.v.cash)} now.</p><p class="small">The more money you hold, the more gems you get. Gems multiply your money and buy upgrades.</p>`),
     items:(n?[{t:'REBIRTH FOR '+n+' GEMS',fn:doRebirth}]:[]).concat([{t:'GEM SHOP',fn:openShop},{t:'BACK',fn:closeRebirth}]),back:closeRebirth})}
 function closeRebirth(){closeMenu();state='play';hudText()}
-function doRebirth(){const n=rebirthGems();if(!n)return;S.v.gems+=n;S.v.rebirths++;const snd=S.v.sound;
+function doRebirth(){const n=rebirthGems();if(!n)return;S.v.gems+=n;S.v.rebirths++;resetRun(n)}
+/* a fresh run: used by rebirth (with gems) and by RESET RUN in the settings (without) */
+function resetRun(n){const snd=S.v.sound;
   Object.assign(S.v,{cash:startCash(),earned:0,stage:1,coins:[0],pads:1,bought:0,merges:0,top:0});S.v.coins=[newTier()];S.v.sound=snd;
-  room=0;roomP=0;resize();buildBg();loadField();drawIcons();closeMenu();state='play';S.save();SFX.rebirth();shake=.4;
-  banner(`REBIRTH ${S.v.rebirths}!<br>+${n} GEMS · MONEY ×${fmtM(gemMult())}`);
+  room=0;roomP=0;bowlL=0;resize();buildBg();loadField();drawIcons();closeMenu();state='play';S.save();SFX.rebirth();shake=.4;multC=mult();
+  banner(n?`REBIRTH ${S.v.rebirths}!<br>+${n} GEMS · MONEY ×${fmtM(gemMult())}`:'NEW RUN!');if(!n){hudText();return}
   for(let i=0;i<60;i++){const an=rnd()*Math.PI*2,[cx,cy]=toPx(.5,.45);parts.push({x:cx,y:cy,vx:Math.cos(an)*U*(.4+rnd()),vy:Math.sin(an)*U*(.4+rnd()),l:.6+rnd()*.5,c:pick(['#c58aff','#7ae0ff','#fff','#ff7ad8'])})}hudText()}
 function openShop(i){const items=SHOP.map(it=>({t:`${it.n} LV ${S.v.shop[it.id]}`,v:()=>'◆ '+fmtS(shopCost(it)),fn:()=>buyShop(it)}));items.push({t:'BACK',fn:openRebirth2});
   menu({cls:'reb',html:`<h2>GEM SHOP</h2><p class="gemline">${gemTag()} ${S.v.gems} GEMS · MONEY ×${fmtM(gemMult())}</p>${VH<200?'':'<p class="small">Gems you spend no longer multiply your money.</p>'}<p class="small" id="shopDesc"></p>`,items,i:i||0,back:openRebirth2});shopDesc()}
@@ -461,6 +467,7 @@ onBtn=(b,d)=>{if(M){if(d&&(b==='up'||b==='down')&&$('#shopDesc')){menuInput(b);s
   else if(b==='a')buy(kinds()[sel]);else if(b==='b'){if(!room)bump()}else if(b==='select')goRoom(room?0:1)};
 $$('.card').forEach((c,i)=>c.addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();if(state!=='play'||M)return;sel=i;buy(kinds()[i])}));
 $('#rollBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SND.unlock();if(state!=='play'||M)return;sel=0;buy('egg')});
+$('#gear').addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();if(state==='play'&&!M)pause()});
 $('#rebirth').addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();openRebirth()});
 $('#roomTab').addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();if(state!=='play'||M)return;goRoom(room?0:1)});
 /* swipe: drag the screen right for the egg room, left to go back; a plain tap bumps the bowl */
@@ -518,12 +525,19 @@ function drawBowl(){g.drawImage(bgC,0,0);const sx=shake>0?Math.round((rnd()-.5)*
 
 function draw(){const p=roomP;if(p<1){g.save();g.translate(Math.round(p*VW),0);drawBowl();g.restore()}if(p>0){g.save();g.translate(Math.round((p-1)*VW),0);drawEggs();g.restore()}roomUI()}
 let last=performance.now(),hudT=0;
-function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;step(dt);draw();hudT-=dt;if(hudT<=0&&state==='play'){hudT=.1;hudText()}requestAnimationFrame(frame)}
+function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+  try{step(dt);draw();hudT-=dt;if(hudT<=0&&state==='play'){hudT=.1;hudText()}}catch(e){noteErr(e);repair()}}
+let errN=0;function noteErr(e){errN++;console.error(e);if(errN>20)return;try{localStorage.setItem('bouncybank-err',String(e&&e.message||e).slice(0,140)+' @'+((e&&e.stack||'').split('\n')[1]||'').trim().slice(0,80))}catch(_){}}
+const lastErr=()=>{try{return localStorage.getItem('bouncybank-err')}catch(_){return null}};
+/* after a problem, put back anything that could keep it happening */
+function repair(){if(!isFinite(S.v.cash))S.v.cash=0;if(!isFinite(S.v.earned))S.v.earned=0;coins=coins.filter(c=>isFinite(c.x)&&isFinite(c.y)&&isFinite(c.vx)&&isFinite(c.vy));
+  merging=merging.filter(m=>coins.includes(m.a)&&coins.includes(m.b));for(const c of coins)if(c.lock&&!merging.some(m=>m.a===c||m.b===c))c.lock=false;floats.length=Math.min(floats.length,36)}
 addEventListener('resize',()=>{resize();draw()});
 addEventListener('visibilitychange',()=>{if(document.hidden){syncCoins();S.save();if(state==='play')pause()}});
 addEventListener('pagehide',()=>{syncCoins();S.save()});
 hookConsole('bouncybank','Bouncy Bank',S,{async home(){syncCoins();S.save();try{await S.flush()}catch(e){}return true}});
-function fixSave(){S.v.shop=Object.assign({pad:0,cash:0,tier:0,luck:0,egg:0},S.v.shop||{});if(S.v.equip<0)for(let r=5;r>=0;r--)if(S.v.items.b[r]){S.v.equip=r;break}}
+function fixSave(){for(const k of['cash','earned','total','rate','gems'])if(!isFinite(S.v[k]))S.v[k]=0;if(!Array.isArray(S.v.coins))S.v.coins=[0];S.v.coins=S.v.coins.filter(t=>isFinite(t)&&t>=0);if(!Array.isArray(S.v.pending))S.v.pending=[];
+  S.v.items=S.v.items&&S.v.items.b&&S.v.items.d?S.v.items:{b:[0,0,0,0,0,0],d:[0,0,0,0,0,0]};S.v.shop=Object.assign({pad:0,cash:0,tier:0,luck:0,egg:0},S.v.shop||{});if(S.v.equip<0)for(let r=5;r>=0;r--)if(S.v.items.b[r]){S.v.equip=r;break}}
 fixSave();resize();loadField();spawnEggs();title();requestAnimationFrame(frame);
 S.init(()=>{SND.mode=S.v.sound;fixSave();readAway();buildBg();loadField();spawnEggs();drawIcons();if(state==='title')title()});
 window.__bb={get state(){return state},get coins(){return coins},get belt(){return belt},get pads(){return pads},S,step,draw,title,addCoin:(t,ux,uy)=>newCoin(t,ux,uy,0,0),play,newGame,buy,bump,btnSet,offer,hudText,resize,
