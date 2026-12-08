@@ -29,9 +29,8 @@ function bound(it){const s=it.s;return it.k==='crusher'?Math.hypot(s,s*.85)+TH:i
 /* ---------- numbers ---------- */
 const fmtS=n=>{n=Math.floor(n);if(!isFinite(n))return'∞';if(n<100000)return n.toLocaleString('en-US');if(n>=1e18){const e=Math.floor(Math.log10(n));return(n/Math.pow(10,e)).toFixed(2)+'e'+e}
   const u=['K','M','B','T','Q'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return(n<100?n.toFixed(1).replace(/\.0$/,''):Math.floor(n))+u[i]};
-const TIERC=['#ffffff','#ffe14a','#ff9d3a','#ff5a7e','#e45cff','#8a8cff','#4ae0ff','#5cff9a'];
-const tierOf=v=>Math.max(0,Math.floor(Math.log10(Math.max(1,v))*.5));
-function setR(b){const t=tierOf(b.v);b.t=t;b.r=BR*(1+Math.min(6,t)*.14)}
+/* a ball takes the colour of the last gadget it went through */
+const BALLC={laser:'#ff7088',crusher:'#e8eef8',hoop:'#6ae8ff',bumper:'#ffb060',spinner:'#90ff80',wall:'#c0a8ff'};
 
 /* ---------- a tiny pixel font for the multipliers ---------- */
 const GLYPH={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111',
@@ -43,6 +42,8 @@ function ptext(x,y,s,col,sh){const key=s+col+(sh||'');let c=txtCache.get(key);
     txtCache.set(key,c)}
   g.drawImage(c,Math.round(x-(s.length*4-1)/2)-1,Math.round(y)-3)}
 const mText=m=>'x'+(m>=10000?fmtS(m):m);
+function tag(x,y,s,bg){const w=s.length*4+3,X=Math.round(x-w/2),Y=Math.round(y-5);g.fillStyle='#120618';g.fillRect(X-1,Y-1,w+2,11);g.fillStyle=bg;g.fillRect(X,Y,w,9);
+  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(X,Y,w,1);ptext(x+.5,y+1,s,'#120618',bg)}
 
 /* ---------- sound ---------- */
 const SFX={hit(m){if(sndN>=3)return;sndN++;const f=Math.min(1800,330*Math.pow(1.12,Math.log2(m+1)*3))*(1+rnd()*.06);SND.tone(f,.05,{vol:.035,type:'square'});SND.tone(f*1.5,.06,{vol:.025,at:.03,type:'triangle'})},
@@ -63,15 +64,15 @@ function resize(){const W=innerWidth||300,H=innerHeight||400;SC=pickScale(W,H,15
   else{const bw=Math.min(150,Math.floor(VW*.42));RR=Math.floor(Math.min(VW-bw-14,VH-8)/2);CX=4+RR+2;CY=Math.floor(VH/2);const bx=CX+RR+6,w2=VW-bx-4;
     place('top',bx,6,w2);place('gear',VW-17,4);place('tip',bx,34,w2);place('bar',bx,VH-barH-4,w2,barH)}
   place('banner',0,CY-RR*.35);buildBg();drawIcons()}
-function buildBg(){bgC=bgC||mkCanvas(1,1);bgC.width=VW;bgC.height=VH;const x=bgC.getContext('2d'),d=x.createImageData(VW,VH),D=d.data;
-  for(let py=0;py<VH;py++)for(let px=0;px<VW;px++){const i=(py*VW+px)*4,dx=px+.5-CX,dy=py+.5-CY,r=Math.hypot(dx,dy)/RR;let c;
-    if(r<1){const ring=Math.abs(((r*6)%1)-.5)<.04&&r>.15,cross=(Math.abs(dx)<.6||Math.abs(dy)<.6);c=ring||cross?[30,22,62]:(((px>>2)+(py>>2))&1?[18,12,40]:[20,14,44])}
-    else if(r<1+2.5/RR)c=[255,74,138];else if(r<1+4/RR)c=[120,26,70];else if(r<1+5/RR)c=[40,10,30];
-    else{const v=6+((px*7+py*13)%5===0?6:0);c=[v+4,v,v+18]}
+function buildBg(){bgC=bgC||mkCanvas(1,1);bgC.width=VW;bgC.height=VH;const x=bgC.getContext('2d'),d=x.createImageData(VW,VH),D=d.data,rw=Math.max(3,Math.round(RR/22));
+  for(let py=0;py<VH;py++)for(let px=0;px<VW;px++){const i=(py*VW+px)*4,dx=px+.5-CX,dy=py+.5-CY,dd=Math.hypot(dx,dy),r=dd/RR;let c;
+    if(r<1){const ring=r>.2&&Math.abs(((r*3)%1)-.5)>.5-.6/RR*3;c=ring?[26,19,54]:[17,12,38]}
+    else if(dd<RR+1)c=[255,150,190];else if(dd<RR+rw)c=[255,74,138];else if(dd<RR+rw+2)c=[90,16,52];
+    else c=[8,5,18];
     D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}
   x.putImageData(d,0,0);
   /* the chute at the top that balls drop from */
-  const[sx,sy]=px(0,-1);x.fillStyle='#ff4a8a';x.fillRect(sx-5,sy-4,10,2);x.fillStyle='#ffd0e0';x.fillRect(sx-3,sy-2,6,3)}
+  const[sx,sy]=px(0,-1);x.fillStyle='#5a1034';x.fillRect(sx-7,sy-5,14,7);x.fillStyle='#ff4a8a';x.fillRect(sx-6,sy-4,12,5);x.fillStyle='#ffd0e0';x.fillRect(sx-3,sy-2,6,4)}
 const px=(x,y)=>[CX+x*RR,CY+y*RR],wx=(X,Y)=>[(X-CX)/RR,(Y-CY)/RR];
 
 /* ---------- pixel drawing ---------- */
@@ -80,16 +81,27 @@ function pline(x0,y0,x1,y1,col,w){g.fillStyle=col;const n=Math.max(1,Math.ceil(M
 function pring(cx,cy,r,col,w){g.fillStyle=col;const n=Math.max(12,Math.ceil(r*6.3)),o=Math.floor((w||1)/2);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;g.fillRect(Math.round(cx+Math.cos(a)*r)-o,Math.round(cy+Math.sin(a)*r)-o,w||1,w||1)}}
 const discs={};function disc(r,col,hi){const k=r+col+hi;let c=discs[k];if(c)return c;const n=r*2+1;c=discs[k]=mkCanvas(n,n);const x=c.getContext('2d');
   for(let y=0;y<n;y++)for(let X=0;X<n;X++){const dx=X-r,dy=y-r,d=dx*dx+dy*dy;if(d<=r*r+r*.8){x.fillStyle=(hi&&dx+dy<-r*.6&&d<r*r*.6)?hi:col;x.fillRect(X,y,1,1)}}return c}
-function ballSpr(b){const rp=Math.max(1,Math.round(b.r*RR));return disc(rp,TIERC[b.t%TIERC.length],b.t?'#fff':'#ffd0e8')}
+function ballSpr(b){const rp=Math.max(1,Math.round(BR*RR));return disc(rp,b.c||'#ffffff','#ffffff')}
 
 /* ---------- balls ---------- */
-function addBall(x,y,vx,vy,v,cd){if(balls.length>=S.v.cap)return null;const b={x,y,vx,vy,v:v||1,cd:cd?Object.assign({},cd):{},t:0,r:BR};setR(b);balls.push(b);return b}
-function dropBall(){if(state!=='play')return;if(balls.length>=S.v.cap){const b=balls[ri(balls.length)];b.v+=1;total+=1;setR(b)}
-  else{const g0=S.v.grav,an=Math.PI/2+(rnd()-.5)*.9;addBall((rnd()-.5)*.04,-.9,g0?(rnd()-.5)*.5:Math.cos(an),g0?.2:Math.sin(an),1);total+=1}
+function addBall(x,y,vx,vy,c,cd){const b={x,y,vx,vy,c,cd:cd?Object.assign({},cd):{},r:BR};balls.push(b);return b}
+/* only so many balls fit on screen: past that, the oldest ones leave so new ones can split; the count keeps them all */
+function trimBalls(){const over=balls.length-S.v.cap;if(over>0)balls.splice(0,over)}
+function dropBall(){if(state!=='play')return;const g0=S.v.grav,an=Math.PI/2+(rnd()-.5)*.9;addBall((rnd()-.5)*.04,-.9,g0?(rnd()-.5)*.5:Math.cos(an),g0?.2:Math.sin(an),null);total+=1;trimBalls();
   SFX.drop();hint()}
-function multiply(b,it){const m=it.m;if(m<=1)return;const old=b.v,room=Math.max(0,S.v.cap-balls.length),k=Math.min(m-1,room),nv=old*m/(k+1);
-  b.v=nv;setR(b);total+=old*(m-1);const sp=Math.max(.7,Math.hypot(b.vx,b.vy)),base=Math.atan2(b.vy,b.vx);
-  for(let i=0;i<k;i++){const an=base+(rnd()-.5)*1.6;addBall(b.x+(rnd()-.5)*.01,b.y+(rnd()-.5)*.01,Math.cos(an)*sp,Math.sin(an)*sp,nv,b.cd)}}
+function multiply(b,it){const m=it.m;if(m<=1)return;const k=Math.min(m-1,S.v.cap);b.c=BALLC[it.k];total+=m-1;const sp=Math.max(.7,Math.hypot(b.vx,b.vy)),base=Math.atan2(b.vy,b.vx);
+  /* the copies burst out in a fan, each a little apart, so they never sit on top of each other */
+  for(let i=0;i<k;i++){const an=base+(rnd()-.5)*2.4,v=sp*(.75+rnd()*.5),o=BR*(1.2+rnd()*2.5),oa=rnd()*6.283;
+    addBall(b.x+Math.cos(oa)*o,b.y+Math.sin(oa)*o,Math.cos(an)*v,Math.sin(an)*v,b.c,b.cd)}}
+/* balls never sit on top of each other: overlapping pairs are nudged apart (found through a grid, so it stays quick); each keeps its own speed, so the ring stays lively */
+const GRID=new Map();
+function separate(){GRID.clear();const cs=BR*2,inv=1/cs,m2=cs*cs;
+  for(let i=0;i<balls.length;i++){const b=balls[i],k=((Math.floor(b.x*inv)+64)<<8)|(Math.floor(b.y*inv)+64);let a=GRID.get(k);if(!a)GRID.set(k,a=[]);a.push(i)}
+  for(let i=0;i<balls.length;i++){const b=balls[i],gx=Math.floor(b.x*inv)+64,gy=Math.floor(b.y*inv)+64;
+    for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){const a=GRID.get(((gx+ox)<<8)|(gy+oy));if(!a)continue;
+      for(const j of a){if(j<=i)continue;const q=balls[j];let dx=q.x-b.x,dy=q.y-b.y;const d2=dx*dx+dy*dy;if(d2>=m2)continue;
+        let d=Math.sqrt(d2);if(d<1e-6){const an=rnd()*6.283;dx=Math.cos(an);dy=Math.sin(an);d=1;}else{dx/=d;dy/=d}
+        const push=(cs-(d<1?d:0))*.5;b.x-=dx*push;b.y-=dy*push;q.x+=dx*push;q.y+=dy*push;}}}}
 function hitItem(b,it){if((b.cd[it.id]||0)>T)return;b.cd[it.id]=T+KIND[it.k].cool;it.fl=1;it.hits++;if(it.m<=1)return;multiply(b,it);
   if(it.ft<=0){it.ft=.22;addFloat(b.x,b.y,mText(it.m),KIND[it.k].c)}SFX.hit(it.m);if(parts.length<200)for(let i=0;i<3;i++){const an=rnd()*6.3;parts.push({x:b.x,y:b.y,vx:Math.cos(an)*.6,vy:Math.sin(an)*.6,l:.3,c:KIND[it.k].c})}}
 function addFloat(x,y,s,c){if(floats.length>40)floats.shift();floats.push({x,y,s,c,t:0})}
@@ -136,41 +148,48 @@ function stepItems(dt){for(const it of items){if(it.fl>0)it.fl=Math.max(0,it.fl-
     itemGeo(it)}}
 
 /* ---------- drawing ---------- */
-function drawItem(it,ghost){const K=KIND[it.k],c=it.ca,s=it.sa,L=it.s,[X,Y]=px(it.x,it.y),fl=it.fl>0,col=fl?'#fff':K.c;if(ghost)g.globalAlpha=.5;
+function thick(ax,ay,bx,by,col,w){pline(ax,ay,bx,by,'#0a0414',w+2);pline(ax,ay,bx,by,col,w)}
+function drawItem(it,ghost){const K=KIND[it.k],c=it.ca,s=it.sa,L=it.s*RR,[X,Y]=px(it.x,it.y),fl=it.fl>0,col=fl?'#fff':K.c,W=Math.max(2,Math.round(RR/26));if(ghost)g.globalAlpha=.55;
+  const ends=()=>[X-c*L,Y-s*L,X+c*L,Y+s*L];
   switch(it.k){
-    case'laser':{const ax=X-c*L*RR,ay=Y-s*L*RR,bx=X+c*L*RR,by=Y+s*L*RR,fk=.6+.4*Math.sin(T*30+it.id);g.globalAlpha=(ghost?.5:1)*(.35+.25*fk);pline(ax,ay,bx,by,K.c,3);
-      g.globalAlpha=ghost?.5:1;pline(ax,ay,bx,by,fl?'#fff':'#ffc0c8',1);for(const[ex,ey]of[[ax,ay],[bx,by]]){g.fillStyle='#3a1a2a';g.fillRect(Math.round(ex)-2,Math.round(ey)-2,5,5);g.fillStyle=col;g.fillRect(Math.round(ex)-1,Math.round(ey)-1,3,3)}break}
-    case'hoop':{pring(X,Y,L*RR,'#0a3a4a',3);pring(X,Y,L*RR,col,1);if(fl){g.globalAlpha=.25*it.fl;g.drawImage(disc(Math.round(L*RR),K.c,null),Math.round(X-L*RR),Math.round(Y-L*RR));g.globalAlpha=1}break}
-    case'bumper':{const r=Math.max(2,Math.round(L*RR));g.drawImage(disc(r+1,'#4a2208',null),Math.round(X)-r-1,Math.round(Y)-r-1);g.drawImage(disc(r,fl?'#fff':K.c,'#ffe0b0'),Math.round(X)-r,Math.round(Y)-r);
-      if(r>4)g.drawImage(disc(Math.round(r*.45),'#c85a10',null),Math.round(X)-Math.round(r*.45),Math.round(Y)-Math.round(r*.45));break}
-    case'wall':pline(X-c*L*RR,Y-s*L*RR,X+c*L*RR,Y+s*L*RR,'#2a1a5a',4);pline(X-c*L*RR,Y-s*L*RR,X+c*L*RR,Y+s*L*RR,col,2);break;
-    case'spinner':{pline(X-c*L*RR,Y-s*L*RR,X+c*L*RR,Y+s*L*RR,'#123a10',4);pline(X-c*L*RR,Y-s*L*RR,X+c*L*RR,Y+s*L*RR,col,2);g.drawImage(disc(2,'#fff',null),Math.round(X)-2,Math.round(Y)-2);break}
-    case'crusher':{const d=it.d==null?L*.85:it.d,tx=-s,ty=c,W=L*RR,D=L*.85*RR;g.globalAlpha=ghost?.25:.45;
-      for(const sg of[1,-1]){pline(X-tx*W+c*D*sg,Y-ty*W+s*D*sg,X-tx*W-c*0,Y-ty*W-s*0,'#5a5a7a',1);pline(X+tx*W+c*D*sg,Y+ty*W+s*D*sg,X+tx*W,Y+ty*W,'#5a5a7a',1)}g.globalAlpha=ghost?.5:1;
-      for(const sg of[1,-1]){const ox=X+c*d*RR*sg,oy=Y+s*d*RR*sg;pline(ox-tx*W,oy-ty*W,ox+tx*W,oy+ty*W,'#2a2a3a',4);pline(ox-tx*W,oy-ty*W,ox+tx*W,oy+ty*W,col,2);
-        g.fillStyle='#ffd23f';g.fillRect(Math.round(ox-tx*W)-1,Math.round(oy-ty*W)-1,3,3);g.fillRect(Math.round(ox+tx*W)-1,Math.round(oy+ty*W)-1,3,3)}break}}
+    case'laser':{const[ax,ay,bx,by]=ends();g.globalAlpha=(ghost?.55:1)*.35;pline(ax,ay,bx,by,K.c,W+4);g.globalAlpha=ghost?.55:1;thick(ax,ay,bx,by,col,W);pline(ax,ay,bx,by,'#ffe0e6',1);
+      for(const[ex,ey]of[[ax,ay],[bx,by]]){const q=W+1;g.fillStyle='#0a0414';g.fillRect(Math.round(ex)-q-1,Math.round(ey)-q-1,q*2+3,q*2+3);g.fillStyle='#5a1a2a';g.fillRect(Math.round(ex)-q,Math.round(ey)-q,q*2+1,q*2+1);g.fillStyle=col;g.fillRect(Math.round(ex)-q+1,Math.round(ey)-q+1,q*2-1,q*2-1)}break}
+    case'hoop':{g.globalAlpha=(ghost?.55:1)*(fl?.45:.16);g.drawImage(disc(Math.max(2,Math.round(L)),K.c,null),Math.round(X-Math.round(L)),Math.round(Y-Math.round(L)));g.globalAlpha=ghost?.55:1;
+      pring(X,Y,L,'#0a0414',W+2);pring(X,Y,L,col,W);break}
+    case'bumper':{const r=Math.max(3,Math.round(L));g.drawImage(disc(r+1,'#0a0414',null),Math.round(X)-r-1,Math.round(Y)-r-1);g.drawImage(disc(r,col,'#ffe6c0'),Math.round(X)-r,Math.round(Y)-r);
+      const r2=Math.max(1,Math.round(r*.45));g.drawImage(disc(r2,fl?'#ffd0a0':'#b04a08',null),Math.round(X)-r2,Math.round(Y)-r2);break}
+    case'wall':{const[ax,ay,bx,by]=ends();thick(ax,ay,bx,by,col,W+1);break}
+    case'spinner':{const[ax,ay,bx,by]=ends();thick(ax,ay,bx,by,col,W+1);const h=W+1;g.drawImage(disc(h+1,'#0a0414',null),Math.round(X)-h-1,Math.round(Y)-h-1);g.drawImage(disc(h,'#ffffff',null),Math.round(X)-h,Math.round(Y)-h);break}
+    case'crusher':{const d=(it.d==null?it.s*.85:it.d)*RR,tx=-s,ty=c,D=it.s*.85*RR,u=it.ph%1,hot=u>.42&&u<.72;
+      /* the zone between the walls, red while they slam shut */
+      g.globalAlpha=(ghost?.3:1)*(hot?.32:.12);g.fillStyle=hot?'#ff3d5a':'#c8d0e0';
+      const qx=[X-tx*L-c*d,X+tx*L-c*d,X+tx*L+c*d,X-tx*L+c*d],qy=[Y-ty*L-s*d,Y+ty*L-s*d,Y+ty*L+s*d,Y-ty*L+s*d];g.beginPath();g.moveTo(qx[0],qy[0]);for(let i=1;i<4;i++)g.lineTo(qx[i],qy[i]);g.fill();
+      g.globalAlpha=ghost?.55:1;for(const e of[1,-1])pline(X+tx*L*e-c*D,Y+ty*L*e-s*D,X+tx*L*e+c*D,Y+ty*L*e+s*D,'#4a4a6a',1);
+      for(const sg of[1,-1]){const ox=X+c*d*sg,oy=Y+s*d*sg;thick(ox-tx*L,oy-ty*L,ox+tx*L,oy+ty*L,col,W+1);
+        g.fillStyle='#0a0414';g.fillRect(Math.round(ox-tx*L)-3,Math.round(oy-ty*L)-3,7,7);g.fillRect(Math.round(ox+tx*L)-3,Math.round(oy+ty*L)-3,7,7);
+        g.fillStyle='#ffd23f';g.fillRect(Math.round(ox-tx*L)-2,Math.round(oy-ty*L)-2,5,5);g.fillRect(Math.round(ox+tx*L)-2,Math.round(oy+ty*L)-2,5,5)}break}}
   g.globalAlpha=1;
-  /* the multiplier, beside the gadget */
-  if(!ghost){let lx=X,ly=Y;if(it.k==='laser'||it.k==='wall'){const o=it.k==='laser'?6:6;lx=X-s*o;ly=Y+c*o;if(Math.abs(s)<.3){lx=X;ly=Y-7}}else if(it.k==='crusher'){lx=X;ly=Y}else if(it.k==='spinner'){lx=X;ly=Y-7}
-    if(it.m>1||it===sel)ptext(lx,ly,mText(it.m),it.m>1?'#fff':'#9a8ac8',it.k==='crusher'?'#000':null)}}
+  /* the multiplier, on a tag in the gadget's colour */
+  if(!ghost&&(it.m>1||it===sel)){let lx=X,ly=Y;const o=W+8;if(it.k==='laser'||it.k==='wall'){lx=X-s*o;ly=Y+c*o;if(Math.abs(s)<.35){lx=X;ly=Y-o}}else if(it.k==='spinner'){lx=X;ly=Y-W-9}else if(it.k==='bumper'){lx=X;ly=Y-Math.max(L,3)-8}
+    tag(lx,ly,mText(it.m),it.m>1?K.c:'#8a7ac8')}}
 function handleOf(it){if(it.k==='hoop'||it.k==='bumper')return[it.x+Math.cos(it.a)*it.s,it.y+Math.sin(it.a)*it.s];return[it.x+Math.cos(it.a)*it.s,it.y+Math.sin(it.a)*it.s]}
 function draw(){g.drawImage(bgC,0,0);if(state==='title'){drawTitleBalls();return}
+  for(const b of balls){const sp=ballSpr(b),h=sp.width>>1,[X,Y]=px(b.x,b.y);g.drawImage(sp,Math.round(X)-h,Math.round(Y)-h)}
   for(const it of items)drawItem(it);
   if(sel&&items.includes(sel)){const[X,Y]=px(sel.x,sel.y),r=sel.bd*RR+4;g.globalAlpha=.5+.3*Math.sin(T*6);const n=Math.ceil(r*2);g.fillStyle='#fff';
     for(let i=0;i<n;i++)if(i%3<2){const a=i/n*Math.PI*2+T;g.fillRect(Math.round(X+Math.cos(a)*r),Math.round(Y+Math.sin(a)*r),1,1)}g.globalAlpha=1;
     const[hx,hy]=px(...handleOf(sel));pline(X,Y,hx,hy,'rgba(255,255,255,.35)',1);g.drawImage(disc(3,'#ffd23f','#fff'),Math.round(hx)-3,Math.round(hy)-3);g.drawImage(disc(1,'#2a1a04',null),Math.round(hx)-1,Math.round(hy)-1)}
-  for(const b of balls){const sp=ballSpr(b),h=sp.width>>1,[X,Y]=px(b.x,b.y);g.drawImage(sp,Math.round(X)-h,Math.round(Y)-h)}
   for(const p of parts){const[X,Y]=px(p.x,p.y);g.globalAlpha=Math.min(1,p.l*4);g.fillStyle=p.c;g.fillRect(Math.round(X),Math.round(Y),1,1)}g.globalAlpha=1;
   for(const f of floats){const[X,Y]=px(f.x,f.y);g.globalAlpha=Math.min(1,(1-f.t)*2.5);ptext(X,Y-f.t*10,f.s,f.c);g.globalAlpha=1}
   if(cursor.on){const[X,Y]=px(cursor.x,cursor.y);if(tool&&!grab)drawItem({...newItemPreview(tool),x:cursor.x,y:cursor.y},true);
     g.fillStyle='#fff';g.fillRect(Math.round(X)-4,Math.round(Y),3,1);g.fillRect(Math.round(X)+2,Math.round(Y),3,1);g.fillRect(Math.round(X),Math.round(Y)-4,1,3);g.fillRect(Math.round(X),Math.round(Y)+2,1,3)}}
 function newItemPreview(k){const it={id:0,k,x:0,y:0,a:0,s:KIND[k].s0,m:S.v.mult,fl:0,ph:0};itemGeo(it);return it}
-let tball=[];function drawTitleBalls(){if(!tball.length)for(let i=0;i<40;i++){const b={x:(rnd()-.5)*1.4,y:(rnd()-.5)*1.4,vx:(rnd()-.5),vy:(rnd()-.5),v:Math.pow(10,ri(12)),cd:{}};setR(b);tball.push(b)}
+let tball=[];function drawTitleBalls(){if(!tball.length)for(let i=0;i<40;i++){const b={x:(rnd()-.5)*1.4,y:(rnd()-.5)*1.4,vx:(rnd()-.5),vy:(rnd()-.5),c:pick(Object.values(BALLC)),cd:{}};tball.push(b)}
   for(const b of tball){b.x+=b.vx/60;b.y+=b.vy/60;const d=Math.hypot(b.x,b.y);if(d>.95){b.vx*=-1;b.vy*=-1;b.x*=.94;b.y*=.94}const sp=ballSpr(b),h=sp.width>>1,[X,Y]=px(b.x,b.y);g.drawImage(sp,Math.round(X)-h,Math.round(Y)-h)}}
 
 /* ---------- the toolbar ---------- */
-function drawIcons(){$$('#tools button').forEach(bt=>{const k=bt.dataset.k,c=$('canvas',bt);c.width=14;c.height=12;const G0=g,cx0=CX,cy0=CY,r0=RR;
-    g=c.getContext('2d');CX=7;CY=6;RR=13;const it=newItemPreview(k);it.s=Math.min(it.s,k==='hoop'||k==='bumper'?.38:.42);if(k==='crusher'){it.s=.36;it.d=.18}if(k==='laser'||k==='wall'||k==='spinner'){it.a=k==='spinner'?-.6:0;itemGeo(it);if(k==='crusher')it.d=.18}
+function drawIcons(){$$('#tools button').forEach(bt=>{const k=bt.dataset.k,c=$('canvas',bt);c.width=28;c.height=24;const G0=g,cx0=CX,cy0=CY,r0=RR;
+    g=c.getContext('2d');CX=14;CY=12;RR=24;const it=newItemPreview(k);it.s={laser:.4,crusher:.36,hoop:.3,bumper:.26,spinner:.42,wall:.42}[k];if(k==='crusher'){it.s=.36;it.d=.18}if(k==='laser'||k==='wall'||k==='spinner'){it.a=k==='spinner'?-.6:0;itemGeo(it);if(k==='crusher')it.d=.18}
     itemGeo(it);if(k==='crusher')it.d=.16;const m=it.m;it.m=1;try{drawItem(it)}finally{it.m=m;g=G0;CX=cx0;CY=cy0;RR=r0}})}
 function buildTools(){const t=$('#tools');t.innerHTML='';for(const k of KINDS){const b=el('button','',`<canvas></canvas><b>${KIND[k].n}</b>`);b.dataset.k=k;
     b.addEventListener('pointerdown',e=>{e.preventDefault();SND.unlock();if(state!=='play'||M)return;pickTool(tool===k?null:k)});t.append(b)}}
@@ -243,7 +262,7 @@ function pause(){state='pause';SND.pause(true);
     {t:'MOST BALLS ON SCREEN',v:()=>S.v.cap,adj:d=>{const L=[100,200,400,600,800];let i=L.indexOf(S.v.cap);if(i<0)i=2;S.v.cap=L[clamp(i+d,0,L.length-1)];S.save()}},
     soundItem(),{t:'CLEAR BALLS',fn:()=>{clearBalls();resume()}},{t:'CLEAR GADGETS',fn:askClear},{t:'START LAYOUT',fn:()=>{items=starter();items.forEach(itemGeo);sel=null;saveItems();clearBalls();resume()}},
     {t:'HOW TO PLAY',fn:()=>how(pause)},{t:'TITLE',fn:()=>{SND.pause(false);title()}}],back:resume,
-    foot:'Past the most balls on screen, balls stop splitting and each one carries more instead. The count keeps growing.'})}
+    foot:'Past the most balls on screen, the oldest balls leave to make room. The count keeps every ball.'})}
 function askClear(){menu({html:'<h2>CLEAR GADGETS?</h2><p>Every gadget in the ring goes.</p>',items:[{t:'CLEAR THEM',fn:()=>{items=[];sel=null;saveItems();clearBalls();resume()}},{t:'KEEP THEM',fn:pause}],back:pause})}
 function resume(){SND.pause(false);closeMenu();state='play';hud.hidden=false;syncBar();hint()}
 function play(){closeMenu();state='play';hud.hidden=false;if(!S.v.started||!Array.isArray(S.v.items)){items=starter();S.v.started=true;saveItems()}else loadItems();items.forEach(itemGeo);syncBar();hint();resize()}
@@ -273,7 +292,7 @@ function hudText(){const t=fmtS(total),el2=$('#tot');if(t!==lastTxt){lastTxt=t;e
   $('#sub').textContent=`${balls.length} ON SCREEN · BEST ${fmtS(S.v.best)}`;
   if(PANEL){const rows=[['BALLS',fmtS(total)],['ON SCREEN',balls.length],['BEST',fmtS(S.v.best)],['GADGETS',items.length],['GRAVITY',S.v.grav?'ON':'OFF']],k=JSON.stringify(rows);if(k!==lastPanel){lastPanel=k;PANEL.rows(rows)}}}
 function step(dt){T+=dt;sndT+=dt;if(sndT>.06){sndT=0;sndN=0}
-  if(state==='play'){stepCursor(dt);stepItems(dt);const n=Math.ceil(dt/(1/150)),h=dt/n;for(let i=0;i<n;i++)physics(h);
+  if(state==='play'){stepCursor(dt);stepItems(dt);const n=Math.ceil(dt/(1/150)),h=dt/n;for(let i=0;i<n;i++){physics(h);if(i%2===1||i===n-1)separate()}trimBalls();
     if(dropHold){dropHold.t-=dt;let k=0;while(dropHold&&dropHold.t<=0&&k<4){dropBall();dropHold.n++;k++;dropHold.t+=Math.max(.03,.16*Math.pow(.88,dropHold.n))}if(dropHold&&dropHold.t<0)dropHold.t=0}
     if(S.v.auto){autoT-=dt;if(autoT<=0){autoT=.6;dropBall()}}
     saveT+=dt;if(saveT>4){saveT=0;if(dirty)saveItems();else S.save()}
