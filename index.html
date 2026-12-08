@@ -491,6 +491,13 @@ html.wide .shelf{height:76px}html.wide .cart{width:84px;height:56px;margin:-28px
   --pill1:#7ef05e;--pill2:#3fb432;--pilledge:#12330f;--grille:#14254c;--bez1:#16264e;--bez2:#0b1430;--bezink:#a8c0f0;--st1:#ff4a4a;--st2:#7ef05e;
   --dp1:#3a5690;--dp2:#24386a;--dpa:#93acd8;--dpa2:#ffd23f;--dpsh:#0a1430;--kn1:#7088c0;--kn2:#4a6098;--kn3:#30447a}
 .console[data-shell=bouncybank] .btn-ab span{color:#4a3204;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+/* Multiply Ring: deep violet with neon pink buttons and little coloured balls drifting */
+.console[data-shell=multiring]{--b1:#4a2a80;--b2:#3a1a66;--b3:#26104a;--edge:#100422;--print:#f0e0ff;--print2:#ff4a8a;
+  --ab1:#ff9ac0;--ab2:#ff4a8a;--ab3:#b01a5a;--abedge:#4a0624;--abshadow:#2a0214;--groove1:#200a40;--groove2:#26104a;
+  --pill1:#4ae0ff;--pill2:#1aa0c0;--pilledge:#062a3a;--grille:#200a40;--bez1:#1e0c3a;--bez2:#0e0420;--bezink:#c8b0f0;--st1:#ff4a4a;--st2:#4ae0ff;
+  --dp1:#3e2470;--dp2:#2a1250;--dpa:#b090e0;--dpa2:#ff4a8a;--dpsh:#100422;--kn1:#7a5ac0;--kn2:#563a98;--kn3:#3a2270}
+.console[data-shell=multiring] .btn-ab span{color:#fff;text-shadow:0 1px 0 rgba(80,0,40,.6)}
+.fx-multiring b{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 18%,var(--c) 22% 70%);opacity:.4;animation:zsuit 8s ease-in-out infinite}
 .fx-bouncybank b{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c0 0 18%,var(--c) 22% 62%,rgba(0,0,0,.3) 66%);opacity:.38;animation:zsuit 8s ease-in-out infinite}
 </style>
 
@@ -671,6 +678,9 @@ const CARTS=[
   {id:'bouncybank',title:'Bouncy Bank',file:'games/bouncybank/index.html',art:'games/bouncybank/cart.png',label:'#13234a',ink:'#ffd23f',skin:'bouncybank',
    blurb:'Coins bounce around a steel bowl, and every hit on a striped pad pays. Add pads, add coins, merge them into richer ones, fill every pad spot to make the bowl grow, and hatch eggs that multiply your coins, and rebirth for gems.',
    note:'◀ ▶ choose · A buy, hold to keep buying faster · B bump the bowl · SELECT egg room · START settings'},
+  {id:'multiring',title:'Multiply Ring',file:'games/multiring/index.html',art:'games/multiring/cart.png',label:'#1a0c30',ink:'#ff4a8a',skin:'multiring',
+   blurb:'Fill a ring with lasers, crushers, rings, bumpers, spinners and walls, give each one a multiplier, then drop balls in. Every hit turns a ball into many.',
+   note:'✚ move · A place or grab · SELECT pick gadget · B drop ball · C turn · D delete · START settings'},
 ];
 const GHOST={id:'+',ghost:true,title:'Add a game',blurb:'Made another game here with Claude? Say “add this to the ZigaPlay” and its cartridge will appear on this shelf.',note:''};
 /* console skins: the colours live in the CSS (.console[data-shell=<id>]); fx draws the moving decoration of a live skin */
@@ -687,6 +697,7 @@ const SKINS=[
   {id:'pipsqueak',name:'Pipsqueak',tag:'GAME',ed:'PIPSQUEAK EDITION',sw:['#56aef2','#ffd23f']},
   {id:'fourfall',name:'Fourfall',tag:'GAME',ed:'FOURFALL EDITION',sw:['#2a2468','#ffd15c']},
   {id:'bouncybank',name:'Bouncy Bank',tag:'GAME',ed:'BOUNCY BANK EDITION',sw:['#2c4a86','#ffd23f']},
+  {id:'multiring',name:'Multiply Ring',tag:'GAME',ed:'MULTIPLY RING EDITION',sw:['#3a1a66','#ff4a8a']},
   {id:'aurora',name:'Aurora',tag:'LIVE',group:'ANIMATED',sw:['#16324a','#33d6a0']},
   {id:'galaxy',name:'Galaxy',tag:'LIVE',sw:['#1b1038','#e0408f']},
   {id:'lava',name:'Lava',tag:'LIVE',sw:['#271c1a','#ff7a1a']},
@@ -711,6 +722,8 @@ const SKINFX={
   pipsqueak:()=>'<i class="hill"></i><b style="top:60%;animation-delay:-6s"></b><b style="top:76%;animation-delay:-21s"></b>',
   bouncybank:()=>{const r=prng(31),C=['#ffc933','#c3ccd8','#d9874a','#ffc933','#3fcf84','#f0485a'];let h='';
     for(let i=0;i<10;i++)h+=`<b style="left:${pct(r()*92)};top:${pct(50+r()*46)};--s:${(10+r()*9).toFixed(0)}px;--c:${C[i%6]};--r:0deg;animation-delay:${sec(-r()*8)}"></b>`;return h},
+  multiring:()=>{const r=prng(17),C=['#ff4a8a','#4ae0ff','#ffe14a','#ff9d3a','#e45cff','#5cff9a'];let h='';
+    for(let i=0;i<14;i++)h+=`<b style="left:${pct(r()*92)};top:${pct(50+r()*46)};--s:${(6+r()*8).toFixed(0)}px;--c:${C[i%6]};--r:0deg;animation-delay:${sec(-r()*8)}"></b>`;return h},
   fourfall:()=>{const r=prng(9),C=['#ff6f6b','#63dba2','#ffd15c','#5cbcff','#ae8aff','#ff92c6'];let h='';
     for(let i=0;i<11;i++)h+=`<b style="left:${pct(r()*92)};top:${pct(50+r()*46)};--s:${(10+r()*10).toFixed(0)}px;--c:${C[i%6]};--r:${(r()*40-20).toFixed(0)}deg;animation-delay:${sec(-r()*8)}"></b>`;return h},
   aurora:()=>'<i class="a a1"></i><i class="a a2"></i><i class="a a3"></i>',

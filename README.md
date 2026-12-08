@@ -15,6 +15,7 @@ A pocket console for the browser. It folds open: the game plays on the screen in
 | **Pipsqueak** | A side-scroller: a small chick runs, jumps, stomps foes and bumps blocks across four lands to catch the balloon home. The second screen shows the stretch of level around you and your score. | ◀ ▶ run · A jump, hold for higher · B dash, or spit embers · START pause |
 | **Fourfall** | A falling-block puzzle: slide and turn the pieces and fill rows to clear them. Marathon, or a sprint to 40 lines. The second screen shows the held piece, the next three and your score. | ◀ ▶ slide · ▲ drop · ▼ faster · A and B turn · SELECT hold · START pause |
 | **Bouncy Bank** | An idle money game: coins bounce around a steel bowl and every hit on a striped pad pays out. Add pads, add coins, merge two alike coins into one worth three times as much, and reach each stage's goal. Fill every pad spot and the bowl grows. A second room hatches eggs into conveyors and droppers that multiply your coins. | ◀ ▶ choose · A or tap buy, hold to keep buying faster · B bump the bowl · SELECT or swipe: egg room · START pause |
+| **Multiply Ring** | A sandbox: fill a ring with lasers, crushers, rings, bumpers, spinners and walls, give each a multiplier, and drop balls in. Every hit turns a ball into that many balls. | Tap a gadget, tap the ring to place it · drag to move, drag its dot to turn and resize · DROP BALL (hold for lots) · console: ✚ move · A place or grab · SELECT gadget · B drop · C turn · D delete |
 
 ## The fold-open console
 
@@ -24,9 +25,9 @@ A pocket console for the browser. It folds open: the game plays on the screen in
 - **A and B sit on the left** and the D-pad on the right. The last row of the controls screen swaps the two sides.
 - **Sideways.** A wide game (Pitchfork Rising, Spellsteel) still turns the console a quarter turn on an upright phone, with the D-pad on the left, the buttons on the right and no second screen. A phone held sideways gets the same shape.
 
-## Drift Critters, Pipsqueak, Fourfall and Bouncy Bank
+## Drift Critters, Pipsqueak, Fourfall, Bouncy Bank and Multiply Ring
 
-These four share one small kit: the hookup to the console (buttons, the second screen, saves), a little sound engine and the menus.
+These five share one small kit: the hookup to the console (buttons, the second screen, saves), a little sound engine and the menus.
 
 - **Drift Critters.** The ground is one big picture of the track drawn row by row as seen from behind the kart, and every kart is a handful of boxes drawn once from sixteen sides. By default the kart drives itself and A uses your trick; *GAS: A BUTTON* on the title screen puts the gas on A and the trick on ▲. Grand Prix is three races for points; the Ember Cup opens once you finish the Sprout Cup in the top three.
 - **Pipsqueak.** Four lands (meadow, cave, treetops, keep), each written as pieces of level in `pipsqueak.js`. A berry makes Pip big, a pepper lets him spit embers, 100 coins is an extra try, and the last land ends with a king on a bridge and a bell behind him. Finishing all four opens Spicy mode.
@@ -39,7 +40,12 @@ These four share one small kit: the hookup to the console (buttons, the second s
   - **Saving.** Progress saves every 4 seconds, and whenever you buy something or leave the page.
   - **Only what's on screen runs.** While you are in the egg room the bowl isn't simulated; it keeps paying at the rate it was earning. The egg room's effects stop while you are at the bowl, and the eggs keep rolling. The bowl, the pads and the text are drawn once into reused layers instead of every frame.
   - **Settings.** The gear button next to REBIRTH (or START) opens the settings: sound, rebirth and the gem shop, RESET RUN (money, stage, coins and pads back to the start; eggs, luck, gems and upgrades stay), how to play and the title screen. If something ever goes wrong in a frame, the game carries on, and the settings show the last problem it met.
-- They are built from `tools/kit-games/src/`: `python3 tools/kit-games/build.py` writes the four `games/<id>/index.html` files, and `node tools/kit-games/make-cart.js [id ...]` redraws their labels (it needs Playwright; with ids, only those).
+- **Multiply Ring.** A ring you fill with gadgets, each with its own multiplier (×2, ×3, ×5, ×10 or any number you type, up to ×9999). Balls fall under gravity (or float, with gravity off in the settings) and bounce off the rim forever.
+  - **Gadgets.** LASER: a ball that crosses the beam multiplies. CRUSHER: two walls slam shut every two seconds; every ball caught between them multiplies and squirts out the open ends. RING: a ball that flies into it multiplies. BUMPER: a ball that bounces off it multiplies and is knocked away fast. SPINNER: a turning bar; every ball it hits multiplies. WALL: a ball that hits it multiplies; at ×1 it is a plain wall to steer balls with. A ball can't trigger the same gadget again for a moment, so one pass counts once.
+  - **Editing.** Pick a gadget in the toolbar and tap inside the ring to place it. Tap any gadget to select it: drag it to move it, drag its yellow dot to turn and resize it, pick a new multiplier, or DELETE it. The layout saves on its own.
+  - **No limit on the count.** Up to the most balls on screen (400 by default, 100 to 800 in the settings) every hit really splits a ball. Past that, balls stop splitting and each one carries more instead: bigger values change colour, white, yellow, orange, pink, purple and on. The BALLS count is the total and keeps growing.
+  - **Dropping.** DROP BALL drops one; hold it to keep dropping, faster and faster. AUTO drops a ball every 0.6 seconds. CLEAR empties the ring.
+- They are built from `tools/kit-games/src/`: `python3 tools/kit-games/build.py` writes the five `games/<id>/index.html` files, and `node tools/kit-games/make-cart.js [id ...]` redraws their labels (it needs Playwright; with ids, only those).
 
 ## Spellsteel and Gearfist
 
@@ -117,7 +123,7 @@ tools/lynties-3d/           the Lynties game, its 3D world and the script that b
 tools/drownedmoon/          Strike at Night's source (src/*.js), its build script and label maker
 tools/dronestrike/          Drone Strike's source (src/*.js), its build script and label maker
 tools/pitchfork/            Pitchfork Rising's source (src/*.js), its build script and label maker
-tools/kit-games/            Drift Critters, Pipsqueak and Fourfall: their shared kit, sources, build script and label maker
+tools/kit-games/            Drift Critters, Pipsqueak, Fourfall, Bouncy Bank and Multiply Ring: their shared kit, sources, build script and label maker
 ```
 
 ## How the console works

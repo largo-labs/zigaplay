@@ -1,4 +1,4 @@
-/* Redraws the label art (games/<id>/cart.png, 288 x 192) for Drift Critters, Pipsqueak, Fourfall and Bouncy Bank from the games' own graphics.
+/* Redraws the label art (games/<id>/cart.png, 288 x 192) for Drift Critters, Pipsqueak, Fourfall, Bouncy Bank and Multiply Ring from the games' own graphics.
    Needs Playwright:  node tools/kit-games/make-cart.js [id ...]   (run tools/kit-games/build.py first; with ids, only those labels) */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..','..'),game=id=>'file://'+path.join(ROOT,'games',id,'index.html'),out=id=>path.join(ROOT,'games',id,'cart.png');
@@ -36,5 +36,12 @@ const ROOT=path.resolve(__dirname,'..','..'),game=id=>'file://'+path.join(ROOT,'
       const z=q.coins;z.length=0;[0,0,1,1,1,2,2,3,4,5,6,7].forEach((t,i)=>q.addCoin(t,52+((i*29)%44),30+((i*17)%34)));
       for(let i=0;i<60*2.6;i++)q.step(1/60);q.draw()});
     await p.waitForTimeout(200);await (await p.$('#cv')).screenshot({path:out('bouncybank')})}
+  /* Multiply Ring: a ring busy with gadgets and a few hundred balls of every colour */
+  if(want('multiring')){p=await open('multiring');
+    await p.evaluate(()=>{localStorage.clear();let s=5;Math.random=()=>(s=(s*16807)%2147483647)/2147483647;const q=__mr;q.play();q.S.v.cap=260;
+      const N=(k,x,y,a,m,sz)=>{const it=q.newItem(k,x,y,a,m);if(sz)it.s=sz;q.itemGeo(it);return it};
+      q.items=[N('laser',0,.05,0,2,.55),N('hoop',.45,.4,0,3),N('crusher',-.45,.38,0,5),N('bumper',0,-.45,0,10,.09),N('spinner',.45,-.3,0,2),N('wall',-.5,-.3,.6,3)];q.items.forEach(q.itemGeo);
+      for(let i=0;i<4;i++)q.dropBall();for(let i=0;i<60*6;i++)q.step(1/60);q.art();q.draw()});
+    await p.waitForTimeout(200);await (await p.$('#cv')).screenshot({path:out('multiring')})}
   await b.close();
 })();

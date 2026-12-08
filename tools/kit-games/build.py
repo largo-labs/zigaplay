@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the three cartridges that share one small kit: Drift Critters, Pipsqueak and Fourfall.
+"""Builds the cartridges that share one small kit: Drift Critters, Pipsqueak, Fourfall, Bouncy Bank and Multiply Ring.
 
     python3 tools/kit-games/build.py
 
@@ -11,7 +11,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-GAMES = [('driftcritters', 'Drift Critters'), ('pipsqueak', 'Pipsqueak'), ('fourfall', 'Fourfall'), ('bouncybank', 'Bouncy Bank')]
+GAMES = [('driftcritters', 'Drift Critters'), ('pipsqueak', 'Pipsqueak'), ('fourfall', 'Fourfall'), ('bouncybank', 'Bouncy Bank'), ('multiring', 'Multiply Ring')]
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap">\n')
