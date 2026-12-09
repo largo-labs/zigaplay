@@ -46,3 +46,12 @@ body{--bg:#0c0820;--panel:#1e1640;--line:#4a3a8a;--hot:#ff4a8a;--hotink:#fff;--v
 #hud.mini #bar{gap:calc(var(--s)*2px)}
 #tools button.throw{background:#4a1a0e;border-color:#c85a2a}
 #tools button.throw.on{background:#ff8a3a;border-color:#fff;box-shadow:0 0 0 calc(var(--s)*1px) #ff8a3a;color:#2a0a04}
+
+/* settings: small and tight, the five actions two to a row */
+#ov.set{gap:calc(var(--s)*2px);padding:calc(var(--s)*3px);font-size:calc(var(--s)*5.5px)}
+#ov.set h2{font-size:calc(var(--s)*8px)}
+#ov.set .menu{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--s)*1.2px);width:min(94%,calc(var(--s)*104px))}
+#ov.set .menu button{grid-column:span 2;padding:calc(var(--s)*1.5px) calc(var(--s)*3px);border-width:calc(var(--s)*.75px);font-size:calc(var(--s)*5.5px);line-height:1.1;white-space:nowrap}
+#ov.set .menu button:nth-child(n+7){grid-column:span 1;justify-content:center;text-align:center;font-size:calc(var(--s)*4.8px)}
+#ov.set .menu button:last-child:nth-child(odd){grid-column:span 2}
+#ov.set .foot{font-size:calc(var(--s)*4.5px)}
