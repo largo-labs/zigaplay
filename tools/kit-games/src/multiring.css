@@ -55,3 +55,8 @@ body{--bg:#0c0820;--panel:#1e1640;--line:#4a3a8a;--hot:#ff4a8a;--hotink:#fff;--v
 #ov.set .menu button:nth-child(n+7){grid-column:span 1;justify-content:center;text-align:center;font-size:calc(var(--s)*4.8px)}
 #ov.set .menu button:last-child:nth-child(odd){grid-column:span 2}
 #ov.set .foot{font-size:calc(var(--s)*4.5px)}
+
+#ov .boomrow{display:flex;align-items:center;justify-content:center;gap:calc(var(--s)*2px);font-size:calc(var(--s)*5px);letter-spacing:.06em}
+#ov .boomrow input{font:inherit;color:#fff;width:calc(var(--s)*30px);text-align:center;background:#1e1640;border:calc(var(--s)*.75px) solid #f2f0ff;border-radius:calc(var(--s)*2px);padding:calc(var(--s)*1px);outline:none;-webkit-user-select:text;user-select:text}
+#ov .boomrow input::placeholder{color:#8a7ac8}
+#tools canvas{filter:none}
