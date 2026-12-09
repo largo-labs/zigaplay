@@ -40,7 +40,7 @@ const ROOT=path.resolve(__dirname,'..','..'),game=id=>'file://'+path.join(ROOT,'
   if(want('multiring')){p=await open('multiring');
     await p.evaluate(()=>{localStorage.clear();let s=5;Math.random=()=>(s=(s*16807)%2147483647)/2147483647;const q=__mr;q.play();q.S.v.cap=260;
       const N=(k,x,y,a,m,sz)=>{const it=q.newItem(k,x,y,a,m);if(sz)it.s=sz;q.itemGeo(it);return it};
-      q.items=[N('laser',0,.05,0,2,.55),N('hoop',.45,.4,0,3),N('crusher',-.45,.38,0,5),N('bumper',0,-.45,0,10,.09),N('spinner',.45,-.3,0,2),N('wall',-.5,-.3,.6,3)];q.items.forEach(q.itemGeo);
+      q.items=[N('laser',0,.05,0,2,.55),N('hoop',.45,.4,0,3),N('crusher',-.45,.38,0,5),N('vortex',0,-.45,0,10,.16),N('saw',.48,-.3,0,2),N('zapper',-.5,-.3,0,3,.15),N('portal',0,.6,0,2,.25)];q.items.forEach(q.itemGeo);
       for(let i=0;i<4;i++)q.dropBall();for(let i=0;i<60*6;i++)q.step(1/60);q.art();q.draw()});
     await p.waitForTimeout(200);await (await p.$('#cv')).screenshot({path:out('multiring')})}
   await b.close();
