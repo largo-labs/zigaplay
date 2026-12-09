@@ -187,8 +187,9 @@ function closeMenu(){M=null;ov.hidden=true;ov.innerHTML=''}
    multiply every ball in the blast. Once the screen holds as many balls as it can, more copies go straight
    into the count. Everything is drawn on one small canvas scaled up in whole steps.
    ===================================================================================================== */
-const S=makeSave('multiring',()=>({v:1,sound:2,best:0,items:null,nid:1,grav:1,mult:2,cap:600,auto:false,rim:1,started:false,savedAt:0}));
+const S=makeSave('multiring',()=>({v:1,sound:2,best:0,items:null,nid:1,grav:1,mult:2,cap:0,capV:2,auto:false,rim:1,started:false,savedAt:0}));
 SND.mode=S.v.sound;
+if(S.v.capV!==2){S.v.cap=0;S.v.capV=2}
 const cv=$('#cv'),stage=$('#stage'),hud=$('#hud');let g=cv.getContext('2d');
 let SC=2,VW=160,VH=240,CX=80,CY=120,RR=70,port=true,state='title',T=0,last=performance.now();
 let throws=[],booms=[],shake=0,rimN=0,anyDead=false,balls=[],items=[],sel=null,tool=null,drag=null,total=0,floats=[],parts=[],sndT=0,sndN=0,autoT=0,dropHold=null,cursor={x:0,y:0,on:false},grab=null,bgC=null,saveT=0,dirty=false;
@@ -261,7 +262,7 @@ function resize(){const W=innerWidth||300,H=innerHeight||400;SC=pickScale(W,H,15
     const ah=VH-barH-21-top;RR=Math.floor(Math.min(VW-10,ah)/2);CX=Math.floor(VW/2);CY=Math.floor(top+ah/2)}
   else{const bw=Math.min(150,Math.floor(VW*.42));RR=Math.floor(Math.min(VW-bw-14,VH-8)/2);CX=4+RR+2;CY=Math.floor(VH/2);const bx=CX+RR+6,w2=VW-bx-4;
     place('top',bx,6,w2);place('gear',VW-17,4);place('tip',bx,34,w2);place('bar',bx,VH-barH-4,w2,barH)}
-  place('banner',0,CY-RR*.35);buildBg();drawIcons()}
+  place('banner',0,CY-RR*.35);buildBg();bufI=null;drawIcons()}
 function buildBg(){bgC=bgC||mkCanvas(1,1);bgC.width=VW;bgC.height=VH;const x=bgC.getContext('2d'),d=x.createImageData(VW,VH),D=d.data,rw=Math.max(3,Math.round(RR/22));
   for(let py=0;py<VH;py++)for(let px=0;px<VW;px++){const i=(py*VW+px)*4,dx=px+.5-CX,dy=py+.5-CY,dd=Math.hypot(dx,dy),r=dd/RR;let c;
     if(r<1){const ring=r>.2&&Math.abs(((r*3)%1)-.5)>.5-.6/RR*3;c=ring?[26,19,54]:[17,12,38]}
@@ -282,9 +283,10 @@ const discs={};function disc(r,col,hi){const k=r+col+hi;let c=discs[k];if(c)retu
 function ballSpr(b){const rp=Math.max(1,Math.round(BR*RR));return disc(rp,b.c||'#ffffff','#ffffff')}
 
 /* ---------- balls ---------- */
-function addBall(x,y,vx,vy,c,cd){const b={x,y,vx,vy,c,cd:cd?Object.assign({},cd):{},r:BR};balls.push(b);return b}
+function addBall(x,y,vx,vy,c,ci,ct){const b={x,y,vx,vy,c,ci:ci||0,ct:ct||0,r:BR,dead:false};balls.push(b);return b}
 /* the screen holds so many balls; past that, new copies go straight into the count and nothing on screen moves */
-const room=()=>Math.max(0,S.v.cap-balls.length);
+/* with NO LIMIT every copy is a real ball, unless frames are already taking so long that more would freeze the game */
+let frameMs=0,sepT=0;const room=()=>S.v.cap?Math.max(0,S.v.cap-balls.length):(frameMs<50?1e9:0);
 function dropBall(){if(state!=='play')return;const g0=S.v.grav,an=Math.PI/2+(rnd()-.5)*.9;total+=1;if(room()){addBall((rnd()-.5)*.04,-.9,g0?(rnd()-.5)*.5:Math.cos(an),g0?.2:Math.sin(an),null)}else addFloat(0,-.86,'+1','#ffffff');
   SFX.drop();hint()}
 function multiply(b,it){return multN(b,it.m,BALLC[it.k])}
@@ -292,17 +294,18 @@ function multiply(b,it){return multN(b,it.m,BALLC[it.k])}
 function multN(b,m,col){if(m<=1)return[];const k=Math.min(m-1,room());b.c=col;total+=m-1;const out=[];const sp=Math.max(.7,Math.hypot(b.vx,b.vy)),base=Math.atan2(b.vy,b.vx);
   /* the copies burst out in a fan, each a little apart, so they never sit on top of each other */
   for(let i=0;i<k;i++){const an=base+(rnd()-.5)*2.4,v=sp*(.75+rnd()*.5),o=BR*(1.2+rnd()*2.5),oa=rnd()*6.283;
-    out.push(addBall(b.x+Math.cos(oa)*o,b.y+Math.sin(oa)*o,Math.cos(an)*v,Math.sin(an)*v,b.c,b.cd))}return out}
+    out.push(addBall(b.x+Math.cos(oa)*o,b.y+Math.sin(oa)*o,Math.cos(an)*v,Math.sin(an)*v,b.c,b.ci,b.ct))}return out}
 /* balls never sit on top of each other: overlapping pairs are nudged apart (found through a grid, so it stays quick); each keeps its own speed, so the ring stays lively */
-const GRID=new Map();
-function separate(){GRID.clear();const cs=BR*2,inv=1/cs,m2=cs*cs;
-  for(let i=0;i<balls.length;i++){const b=balls[i],k=((Math.floor(b.x*inv)+64)<<8)|(Math.floor(b.y*inv)+64);let a=GRID.get(k);if(!a)GRID.set(k,a=[]);a.push(i)}
-  for(let i=0;i<balls.length;i++){const b=balls[i],gx=Math.floor(b.x*inv)+64,gy=Math.floor(b.y*inv)+64;
-    for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){const a=GRID.get(((gx+ox)<<8)|(gy+oy));if(!a)continue;
-      for(const j of a){if(j<=i)continue;const q=balls[j];let dx=q.x-b.x,dy=q.y-b.y;const d2=dx*dx+dy*dy;if(d2>=m2)continue;
+const GN=48;let gHead=new Int32Array(GN*GN),gNext=new Int32Array(1024);
+function separate(){const cs=BR*2,inv=1/cs,m2=cs*cs,n=balls.length;gHead.fill(-1);if(gNext.length<n)gNext=new Int32Array(n*2);
+  const cell=b=>{let gx=Math.floor(b.x*inv)+24,gy=Math.floor(b.y*inv)+24;gx=gx<0?0:gx>=GN?GN-1:gx;gy=gy<0?0:gy>=GN?GN-1:gy;return gy*GN+gx};
+  for(let i=0;i<n;i++){const k=cell(balls[i]);gNext[i]=gHead[k];gHead[k]=i}
+  for(let i=0;i<n;i++){const b=balls[i],k0=cell(b),gx=k0%GN,gy=(k0/GN)|0;
+    for(let oy=-1;oy<=1;oy++){const yy=gy+oy;if(yy<0||yy>=GN)continue;for(let ox=-1;ox<=1;ox++){const xx=gx+ox;if(xx<0||xx>=GN)continue;
+      for(let j=gHead[yy*GN+xx];j>=0;j=gNext[j]){if(j<=i)continue;const q=balls[j];let dx=q.x-b.x,dy=q.y-b.y;const d2=dx*dx+dy*dy;if(d2>=m2)continue;
         let d=Math.sqrt(d2);if(d<1e-6){const an=rnd()*6.283;dx=Math.cos(an);dy=Math.sin(an);d=1;}else{dx/=d;dy/=d}
-        const push=(cs-(d<1?d:0))*.5;b.x-=dx*push;b.y-=dy*push;q.x+=dx*push;q.y+=dy*push;}}}}
-function hitItem(b,it){if((b.cd[it.id]||0)>T)return null;b.cd[it.id]=T+KIND[it.k].cool;it.fl=1;it.hits++;if(it.m<=1)return[];const out=multiply(b,it);
+        const push=(cs-(d<1?d:0))*.5;b.x-=dx*push;b.y-=dy*push;q.x+=dx*push;q.y+=dy*push;}}}}}
+function hitItem(b,it){if(b.ci===it.id&&b.ct>T)return null;b.ci=it.id;b.ct=T+KIND[it.k].cool;it.fl=1;it.hits++;if(it.m<=1)return[];const out=multiply(b,it);
   if(it.ft<=0){it.ft=.22;addFloat(b.x,b.y,mText(it.m),KIND[it.k].c)}SFX.hit(it.m);if(parts.length<200)for(let i=0;i<3;i++){const an=rnd()*6.3;parts.push({x:b.x,y:b.y,vx:Math.cos(an)*.6,vy:Math.sin(an)*.6,l:.3,c:KIND[it.k].c})}return out}
 /* send a ball and its copies off in a direction (radians), spread a little */
 function fling(list,an,sp,spread){for(const q of list){const a=an+(rnd()-.5)*(spread||.6),v=sp*(.85+rnd()*.3);q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v}}
@@ -334,7 +337,7 @@ function physics(h){const grav=S.v.grav?G:0;
           if(Math.abs(bt)<W&&Math.abs(bn)<d){const lim=Math.max(0,d-TH-b.r);if(bn>lim||bn<-lim){const nb=Math.max(-lim,Math.min(lim,bn)),sh=nb-bn;b.x+=nx*sh;b.y+=ny*sh;
               const vn=b.vx*nx+b.vy*ny;if((bn>0&&vn>0)||(bn<0&&vn<0)){b.vx-=2*vn*nx;b.vy-=2*vn*ny}}}
           else for(const sg of[1,-1]){const ox=it.x+nx*d*sg,oy=it.y+ny*d*sg;capsule(b,ox-tx*W,oy-ty*W,ox+tx*W,oy+ty*W,TH,nx*it.dd*sg,ny*it.dd*sg)}break}
-        case'portal':{if((b.cd[it.id]||0)>T)break;for(const sg of[-1,1]){const hx=it.x+c*L*sg,hy=it.y+s*L*sg;if(Math.hypot(b.x-hx,b.y-hy)<HOLE){
+        case'portal':{if(b.ci===it.id&&b.ct>T)break;for(const sg of[-1,1]){const hx=it.x+c*L*sg,hy=it.y+s*L*sg;if(Math.hypot(b.x-hx,b.y-hy)<HOLE){
               const ox=it.x-c*L*sg,oy=it.y-s*L*sg,sp2=Math.max(.8,Math.hypot(b.vx,b.vy)),an=Math.atan2(b.vy,b.vx);b.x=ox+Math.cos(an)*(HOLE+b.r+.01);b.y=oy+Math.sin(an)*(HOLE+b.r+.01);
               const out=hitItem(b,it)||[];fling([b,...out],an,sp2,.9);for(const q of out){q.x=b.x+(rnd()-.5)*.03;q.y=b.y+(rnd()-.5)*.03}SFX.warp();break}}break}
         case'saw':{const d=Math.hypot(dx,dy),m=L+b.r;if(d<m){const nx=d?dx/d:0,ny=d?dy/d:-1;b.x=it.x+nx*m;b.y=it.y+ny*m;const out=hitItem(b,it);
@@ -360,7 +363,7 @@ function stepItems(dt){for(const it of items){if(it.fl>0)it.fl=Math.max(0,it.fl-
         if(any)SFX.crush()}}
     /* the vortex spits out everything it swallowed, multiplied, every 1.4 seconds */
     if(it.k==='vortex'){it.ph+=dt;if(it.ph>=1.4){it.ph=0;const n=it.store||0;if(n){it.store=0;it.fl=1;const m=it.m,want=n*m,k=Math.min(want,room());total+=n*(m-1);
-          for(let i=0;i<k;i++){const a=rnd()*6.283,v=1.6+rnd()*.9;addBall(it.x+Math.cos(a)*.05,it.y+Math.sin(a)*.05,Math.cos(a)*v,Math.sin(a)*v,BALLC.vortex,{[it.id]:T+.6})}
+          for(let i=0;i<k;i++){const a=rnd()*6.283,v=1.6+rnd()*.9;addBall(it.x+Math.cos(a)*.05,it.y+Math.sin(a)*.05,Math.cos(a)*v,Math.sin(a)*v,BALLC.vortex,it.id,T+.6)}
           addFloat(it.x,it.y,mText(m),KIND.vortex.c);SFX.burst()}}}
     /* the zapper charges for two seconds, then every ball inside multiplies */
     if(it.k==='zapper'){it.ph+=dt/2;if(it.ph>=1){it.ph-=1;let any=0;const r2=it.s*it.s;for(const b of balls.slice()){const dx=b.x-it.x,dy=b.y-it.y;if(dx*dx+dy*dy<r2){const out=hitItem(b,it);if(out){any++;for(const q of[b,...out]){q.vx+=(rnd()-.5)*1.2;q.vy+=(rnd()-.5)*1.2}}}}
@@ -430,7 +433,7 @@ function drawItem(it,ghost){const K=KIND[it.k],c=it.ca,s=it.sa,L=it.s*RR,[X,Y]=p
 function handleOf(it){if(it.k==='hoop'||it.k==='bumper')return[it.x+Math.cos(it.a)*it.s,it.y+Math.sin(it.a)*it.s];return[it.x+Math.cos(it.a)*it.s,it.y+Math.sin(it.a)*it.s]}
 function draw(){g.setTransform(1,0,0,1,0,0);g.drawImage(bgC,0,0);if(state==='title'){drawTitleBalls();return}
   if(shake>0)g.setTransform(1,0,0,1,Math.round((rnd()-.5)*shake*14),Math.round((rnd()-.5)*shake*14));
-  for(const b of balls){const sp=ballSpr(b),h=sp.width>>1,[X,Y]=px(b.x,b.y);g.drawImage(sp,Math.round(X)-h,Math.round(Y)-h)}
+  drawBalls();
   for(const it of items)drawItem(it);
   if(sel&&items.includes(sel)){const[X,Y]=px(sel.x,sel.y),r=sel.bd*RR+4;g.globalAlpha=.5+.3*Math.sin(T*6);const n=Math.ceil(r*2);g.fillStyle='#fff';
     for(let i=0;i<n;i++)if(i%3<2){const a=i/n*Math.PI*2+T;g.fillRect(Math.round(X+Math.cos(a)*r),Math.round(Y+Math.sin(a)*r),1,1)}g.globalAlpha=1;
@@ -447,8 +450,16 @@ function draw(){g.setTransform(1,0,0,1,0,0);g.drawImage(bgC,0,0);if(state==='tit
 function drawThrown(k,X,Y,t){X=Math.round(X);Y=Math.round(Y);if(k==='grenade'){g.drawImage(disc(4,'#0a0414',null),X-4,Y-4);g.drawImage(disc(3,'#4a8a2a','#a8e070'),X-3,Y-3);g.fillStyle='#c0c4cc';g.fillRect(X-1,Y-5,3,2);g.fillStyle=Math.sin(t*40)>0?'#ff3a3a':'#ffd23f';g.fillRect(X+2,Y-6,1,1)}
   else if(k==='cluster'){g.drawImage(disc(4,'#0a0414',null),X-4,Y-4);g.drawImage(disc(3,'#c8401a','#ffa070'),X-3,Y-3);g.fillStyle='#ffd23f';g.fillRect(X-1,Y-1,1,1);g.fillRect(X+1,Y,1,1);g.fillRect(X,Y+1,1,1)}
   else{g.drawImage(disc(2,'#0a0414',null),X-2,Y-2);g.drawImage(disc(1,'#ff6a3a',null),X-1,Y-1)}}
+let bufI=null,bufU=null,bgU=null;const col32={};
+function c32(c){let v=col32[c];if(v==null){const n=parseInt(c.slice(1),16);v=col32[c]=(255<<24|(n&255)<<16|((n>>8)&255)<<8|(n>>16))>>>0}return v}
+function drawBalls(){if(!bufI||bufI.width!==VW||bufI.height!==VH){bufI=g.createImageData(VW,VH);bufU=new Uint32Array(bufI.data.buffer);bgU=new Uint32Array(bgC.getContext('2d').getImageData(0,0,VW,VH).data.buffer)}
+  bufU.set(bgU);const rp=Math.max(1,Math.round(BR*RR)),offs=[];for(let y=-rp;y<=rp;y++)for(let x=-rp;x<=rp;x++)if(x*x+y*y<=rp*rp+rp*.8)offs.push(y*VW+x);
+  const hi=(-Math.max(1,rp>>1))*VW-Math.max(1,rp>>1)+(rp>1?1:0),W=VW,H=VH,white=c32('#ffffff'),sx=shake>0?Math.round((rnd()-.5)*shake*14):0,sy=shake>0?Math.round((rnd()-.5)*shake*14):0;
+  for(let i=0;i<balls.length;i++){const b=balls[i],X=Math.round(CX+b.x*RR)+sx,Y=Math.round(CY+b.y*RR)+sy;if(X<rp||Y<rp||X>=W-rp||Y>=H-rp)continue;const o=Y*W+X,cc=c32(b.c||'#ffffff');
+    for(let k=0;k<offs.length;k++)bufU[o+offs[k]]=cc;if(rp>1)bufU[o+hi]=white}
+  g.putImageData(bufI,0,0)}
 function newItemPreview(k){const it={id:0,k,x:0,y:0,a:0,s:KIND[k].s0,m:S.v.mult,fl:0,ph:0};itemGeo(it);return it}
-let tball=[];function drawTitleBalls(){if(!tball.length)for(let i=0;i<40;i++){const b={x:(rnd()-.5)*1.4,y:(rnd()-.5)*1.4,vx:(rnd()-.5),vy:(rnd()-.5),c:pick(Object.values(BALLC)),cd:{}};tball.push(b)}
+let tball=[];function drawTitleBalls(){if(!tball.length)for(let i=0;i<40;i++){const b={x:(rnd()-.5)*1.4,y:(rnd()-.5)*1.4,vx:(rnd()-.5),vy:(rnd()-.5),c:pick(Object.values(BALLC))};tball.push(b)}
   for(const b of tball){b.x+=b.vx/60;b.y+=b.vy/60;const d=Math.hypot(b.x,b.y);if(d>.95){b.vx*=-1;b.vy*=-1;b.x*=.94;b.y*=.94}const sp=ballSpr(b),h=sp.width>>1,[X,Y]=px(b.x,b.y);g.drawImage(sp,Math.round(X)-h,Math.round(Y)-h)}}
 
 /* ---------- the toolbar ---------- */
@@ -528,10 +539,10 @@ function pause(){state='pause';SND.pause(true);
   const mv=()=>{const m=curM();return'×'+m},madj=d=>{const m=curM();let i=MLIST.findIndex(v=>v>=m);if(i<0)i=MLIST.length;i=d>0?(MLIST[i]===m?i+1:i):i-1;setM(MLIST[clamp(i,0,MLIST.length-1)])};
   menu({html:'<h2>SETTINGS</h2>',items:[{t:'RESUME',fn:resume},{t:sel?KIND[sel.k].n+' MULTIPLIER':'NEW GADGETS',v:mv,adj:madj},
     {t:'GRAVITY',v:()=>S.v.grav?'ON':'OFF',adj:()=>{S.v.grav=S.v.grav?0:1;S.save()}},
-    {t:'MOST BALLS ON SCREEN',v:()=>S.v.cap,adj:d=>{const L=[200,400,600,800,1000,1200];let i=L.indexOf(S.v.cap);if(i<0)i=2;S.v.cap=L[clamp(i+d,0,L.length-1)];S.save()}},
+    {t:'MOST BALLS ON SCREEN',v:()=>S.v.cap?S.v.cap:'NO LIMIT',adj:d=>{const L=[300,600,1000,2000,5000,10000,0];let i=L.indexOf(S.v.cap);if(i<0)i=L.length-1;S.v.cap=L[clamp(i+d,0,L.length-1)];S.save()}},
     soundItem(),{t:'RIM NOTES',v:()=>S.v.rim?'ON':'OFF',adj:()=>{S.v.rim=S.v.rim?0:1;S.save()}},{t:'CLEAR BALLS',fn:()=>{clearBalls();resume()}},{t:'CLEAR GADGETS',fn:askClear},{t:'START LAYOUT',fn:()=>{items=starter();items.forEach(itemGeo);sel=null;saveItems();clearBalls();resume()}},
     {t:'HOW TO PLAY',fn:()=>how(pause)},{t:'TITLE',fn:()=>{SND.pause(false);title()}}],back:resume,
-    foot:'Once the screen holds the most balls, more copies go straight into the count and the balls on screen stay where they are.'})}
+    foot:'NO LIMIT: every ball is a real ball. With a lower limit, copies past it go into the count only. If a phone gets slow, pick a limit.'})}
 function askClear(){menu({html:'<h2>CLEAR GADGETS?</h2><p>Every gadget in the ring goes.</p>',items:[{t:'CLEAR THEM',fn:()=>{items=[];sel=null;saveItems();clearBalls();resume()}},{t:'KEEP THEM',fn:pause}],back:pause})}
 function resume(){SND.pause(false);closeMenu();state='play';hud.hidden=false;syncBar();hint()}
 function play(){closeMenu();state='play';hud.hidden=false;if(!S.v.started||!Array.isArray(S.v.items)){items=starter();S.v.started=true;saveItems()}else loadItems();items.forEach(itemGeo);syncBar();hint();resize()}
@@ -561,7 +572,8 @@ function hudText(){const t=fmtS(total),el2=$('#tot');if(t!==lastTxt){lastTxt=t;e
   $('#sub').textContent=`${balls.length} ON SCREEN · BEST ${fmtS(S.v.best)}`;
   if(PANEL){const rows=[['BALLS',fmtS(total)],['ON SCREEN',balls.length],['BEST',fmtS(S.v.best)],['GADGETS',items.length],['GRAVITY',S.v.grav?'ON':'OFF']],k=JSON.stringify(rows);if(k!==lastPanel){lastPanel=k;PANEL.rows(rows)}}}
 function step(dt){T+=dt;sndT+=dt;if(sndT>.06){sndT=0;sndN=0;rimN=0}
-  if(state==='play'){stepCursor(dt);stepItems(dt);const n=Math.ceil(dt/(1/150)),h=dt/n;stepThrows(dt);for(let i=0;i<n;i++){physics(h);if(i%2===1||i===n-1)separate()}
+  if(state==='play'){stepCursor(dt);stepItems(dt);const N=balls.length,hz=N>20000?40:N>6000?60:N>2500?100:150,n=Math.ceil(dt/(1/hz)),h=dt/n;stepThrows(dt);
+    for(let i=0;i<n;i++){physics(h);if(N<8000?(i%2===1||i===n-1):N<20000&&i===n-1&&(sepT=(sepT+1)%2)===0)separate()}
     if(dropHold){dropHold.t-=dt;let k=0;while(dropHold&&dropHold.t<=0&&k<4){dropBall();dropHold.n++;k++;dropHold.t+=Math.max(.03,.16*Math.pow(.88,dropHold.n))}if(dropHold&&dropHold.t<0)dropHold.t=0}
     if(S.v.auto){autoT-=dt;if(autoT<=0){autoT=.6;dropBall()}}
     saveT+=dt;if(saveT>4){saveT=0;if(dirty)saveItems();else S.save()}
@@ -570,7 +582,7 @@ function step(dt){T+=dt;sndT+=dt;if(sndT>.06){sndT=0;sndN=0;rimN=0}
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt*1.4;if(f.t>=1)floats.splice(i,1)}}
 let lastErr='';
 function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
-  try{step(dt);draw();hudT-=dt;if(hudT<=0&&state==='play'){hudT=.15;hudText()}}catch(e){lastErr=String(e&&e.message||e);console.error(e);balls=balls.filter(b=>isFinite(b.x+b.y))}}
+  try{const t0=performance.now();step(dt);draw();frameMs=frameMs*.9+(performance.now()-t0)*.1;hudT-=dt;if(hudT<=0&&state==='play'){hudT=.15;hudText()}}catch(e){lastErr=String(e&&e.message||e);console.error(e);balls=balls.filter(b=>isFinite(b.x+b.y))}}
 addEventListener('resize',()=>{resize();draw()});
 addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)saveItems();S.save();if(state==='play')pause()}});
 hookConsole('multiring','Multiply Ring',S,{async home(){if(dirty)saveItems();S.save();try{await S.flush()}catch(e){}return true}});
