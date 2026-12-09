@@ -285,8 +285,8 @@ function ballSpr(b){const rp=Math.max(1,Math.round(BR*RR));return disc(rp,b.c||'
 /* ---------- balls ---------- */
 function addBall(x,y,vx,vy,c,ci,ct){const b={x,y,vx,vy,c,ci:ci||0,ct:ct||0,r:BR,dead:false};balls.push(b);return b}
 /* the screen holds so many balls; past that, new copies go straight into the count and nothing on screen moves */
-/* with NO LIMIT every copy is a real ball, unless frames are already taking so long that more would freeze the game */
-let frameMs=0,sepT=0;const room=()=>S.v.cap?Math.max(0,S.v.cap-balls.length):(frameMs<50?1e9:0);
+/* with NO LIMIT every copy is a real ball, always */
+let frameMs=0,sepT=0;const room=()=>S.v.cap?Math.max(0,S.v.cap-balls.length):1e9;
 function dropBall(){if(state!=='play')return;const g0=S.v.grav,an=Math.PI/2+(rnd()-.5)*.9;total+=1;if(room()){addBall((rnd()-.5)*.04,-.9,g0?(rnd()-.5)*.5:Math.cos(an),g0?.2:Math.sin(an),null)}else addFloat(0,-.86,'+1','#ffffff');
   SFX.drop();hint()}
 function multiply(b,it){return multN(b,it.m,BALLC[it.k])}
@@ -542,7 +542,7 @@ function pause(){state='pause';SND.pause(true);
     {t:'MOST BALLS ON SCREEN',v:()=>S.v.cap?S.v.cap:'NO LIMIT',adj:d=>{const L=[300,600,1000,2000,5000,10000,0];let i=L.indexOf(S.v.cap);if(i<0)i=L.length-1;S.v.cap=L[clamp(i+d,0,L.length-1)];S.save()}},
     soundItem(),{t:'RIM NOTES',v:()=>S.v.rim?'ON':'OFF',adj:()=>{S.v.rim=S.v.rim?0:1;S.save()}},{t:'CLEAR BALLS',fn:()=>{clearBalls();resume()}},{t:'CLEAR GADGETS',fn:askClear},{t:'START LAYOUT',fn:()=>{items=starter();items.forEach(itemGeo);sel=null;saveItems();clearBalls();resume()}},
     {t:'HOW TO PLAY',fn:()=>how(pause)},{t:'TITLE',fn:()=>{SND.pause(false);title()}}],back:resume,
-    foot:'NO LIMIT: every ball is a real ball. With a lower limit, copies past it go into the count only. If a phone gets slow, pick a limit.'})}
+    foot:'NO LIMIT: every ball is a real ball, however many there are. With a lower limit, copies past it go into the count only. If the game gets slow, pick a limit.'})}
 function askClear(){menu({html:'<h2>CLEAR GADGETS?</h2><p>Every gadget in the ring goes.</p>',items:[{t:'CLEAR THEM',fn:()=>{items=[];sel=null;saveItems();clearBalls();resume()}},{t:'KEEP THEM',fn:pause}],back:pause})}
 function resume(){SND.pause(false);closeMenu();state='play';hud.hidden=false;syncBar();hint()}
 function play(){closeMenu();state='play';hud.hidden=false;if(!S.v.started||!Array.isArray(S.v.items)){items=starter();S.v.started=true;saveItems()}else loadItems();items.forEach(itemGeo);syncBar();hint();resize()}
