@@ -31,44 +31,46 @@ body{background:var(--bg,#0b0a16);color:var(--ink,#f4f1ff);font-family:var(--ui)
 .menu button em{font-style:normal;opacity:.9}
 .menu button.adj em::before{content:'◀ ';opacity:.5}.menu button.adj em::after{content:' ▶';opacity:.5}
 .menu button.hot{background:var(--hot,#ffd166);color:var(--hotink,#1a1230);border-color:#fff}
-body{--bg:#0c0820;--panel:#1e1640;--line:#4a3a8a;--hot:#ff4a8a;--hotink:#fff;--veil:rgba(10,6,28,.84)}
-#hud{color:#fff;font-size:calc(var(--s)*6px)}
+/* flat and light: white paper, one-line drawings, no shading anywhere */
+body{--bg:#ffffff;--ink:#1a1a2a;--panel:#ffffff;--line:#c4c4d4;--hot:#ff3d7a;--hotink:#ffffff;--veil:rgba(255,255,255,.9)}
+#hud{color:#1a1a2a;font-size:calc(var(--s)*6px)}
 #top{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*.5px);text-align:center}
-#totL{font-size:calc(var(--s)*5.5px);letter-spacing:.2em;color:#ff8ab8}
-#tot{font-size:calc(var(--s)*16px);line-height:.8;color:#fff;text-shadow:0 calc(var(--s)*1px) 0 #8a1a4a,0 0 calc(var(--s)*4px) rgba(255,74,138,.6)}
-#tot.pop{animation:tpop .18s ease-out}
-@keyframes tpop{40%{transform:scale(1.12)}}
-#sub{font-size:calc(var(--s)*5px);color:#b8a8e8;letter-spacing:.06em}
-#gear{position:absolute;pointer-events:auto;width:calc(var(--s)*13px);height:calc(var(--s)*13px);padding:0;border:calc(var(--s)*1px) solid #4a3a8a;border-radius:calc(var(--s)*3px);background:#1e1640;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#gear i{width:calc(var(--s)*7px);height:calc(var(--s)*7px);border-radius:50%;border:calc(var(--s)*2px) dotted #d8c8ff;box-shadow:inset 0 0 0 calc(var(--s)*1px) #1e1640,inset 0 0 0 calc(var(--s)*3px) #d8c8ff}
-#tip{text-align:center;font-size:calc(var(--s)*5.5px);letter-spacing:.04em;color:#e8dcff;text-shadow:0 calc(var(--s)*1px) 0 #000;white-space:normal;line-height:1.15}
+#totL{font-size:calc(var(--s)*5.5px);letter-spacing:.2em;color:#ff3d7a}
+#tot{font-size:calc(var(--s)*16px);line-height:.8;color:#1a1a2a}
+#sub{font-size:calc(var(--s)*5px);color:#7a7a90;letter-spacing:.06em}
+#gear{position:absolute;pointer-events:auto;width:calc(var(--s)*13px);height:calc(var(--s)*13px);padding:0;border:calc(var(--s)*.75px) solid #c4c4d4;border-radius:calc(var(--s)*3px);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#gear i{width:calc(var(--s)*7px);height:calc(var(--s)*7px);border-radius:50%;border:calc(var(--s)*1px) dotted #1a1a2a}
+#tip{text-align:center;font-size:calc(var(--s)*5.5px);letter-spacing:.04em;color:#4a4a60;white-space:normal;line-height:1.15}
 #bar{display:flex;flex-direction:column;gap:calc(var(--s)*2px);pointer-events:auto}
-#bar button,#bar input{font:inherit;color:#fff;-webkit-appearance:none;appearance:none;cursor:pointer;border:calc(var(--s)*1px) solid #4a3a8a;border-radius:calc(var(--s)*2px);background:#1e1640;padding:0;min-width:0;letter-spacing:.04em}
+#bar button,#bar input{font:inherit;color:#1a1a2a;-webkit-appearance:none;appearance:none;cursor:pointer;border:calc(var(--s)*.75px) solid #c4c4d4;border-radius:calc(var(--s)*2px);background:#fff;padding:0;min-width:0;letter-spacing:.04em}
 #tools{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(var(--s)*1.5px)}
 #tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*.5px);padding:calc(var(--s)*1px) 0;height:calc(var(--s)*17.5px);overflow:hidden}
 #tools canvas{width:calc(var(--s)*12px);height:calc(var(--s)*10px);image-rendering:pixelated;image-rendering:crisp-edges}
 #tools b{font-size:calc(var(--s)*3.6px);line-height:1;font-weight:600;letter-spacing:0;max-width:100%;overflow:hidden}
-#tools button.on{background:#ff4a8a;border-color:#fff;box-shadow:0 0 0 calc(var(--s)*1px) #ff4a8a}
+#tools button.on{border-color:#ff3d7a;border-width:calc(var(--s)*1px);color:#ff3d7a}
+#tools button.throw{border-style:dashed}
+#tools button.throw.on{border-color:#ff7a1a;color:#ff7a1a;border-style:solid}
 #mults{display:flex;align-items:center;gap:calc(var(--s)*1.5px);height:calc(var(--s)*11px)}
-#mults span{font-size:calc(var(--s)*5px);color:#ff8ab8;white-space:nowrap;min-width:calc(var(--s)*22px);overflow:hidden;text-overflow:ellipsis}
+#mults span{font-size:calc(var(--s)*5px);color:#ff3d7a;white-space:nowrap;min-width:calc(var(--s)*22px);overflow:hidden;text-overflow:ellipsis}
 #mults button,#mults input{flex:1;height:100%;font-size:calc(var(--s)*6px)}
 #mults input{text-align:center;cursor:text;outline:none;-webkit-user-select:text;user-select:text;min-width:calc(var(--s)*14px)}
-#mults input::placeholder{color:#8a7ac8}
-#mults .on{background:#ffd23f;color:#2a1a04;border-color:#fff}
+#mults input::placeholder{color:#a0a0b4}
+#mults .on{border-color:#1a1a2a;border-width:calc(var(--s)*1px);font-weight:700}
 #acts{display:flex;gap:calc(var(--s)*1.5px);height:calc(var(--s)*14px)}
 #acts button{flex:1;font-size:calc(var(--s)*6px)}
-#acts button.big{flex:2.2;font-size:calc(var(--s)*7px);font-weight:700;background:linear-gradient(#ff6aa0,#d02a6a);border-color:#4a0a24;box-shadow:inset 0 calc(var(--s)*1px) 0 rgba(255,255,255,.35)}
-#acts button.big:active,#acts button.big.held{transform:translateY(calc(var(--s)*.5px));filter:brightness(1.15)}
-#auto.on{background:#3fcf84;color:#06240f;border-color:#fff}
-#del{background:#7a1a2a!important;border-color:#ff6a7a!important}
-#done{background:#2a4a8a!important}
+#acts button.big{flex:2.2;font-size:calc(var(--s)*7px);font-weight:700;background:#ff3d7a;border-color:#ff3d7a;color:#fff}
+#acts button.big:active,#acts button.big.held{background:#e02a66}
+#auto.on{border-color:#20a050;color:#20a050;border-width:calc(var(--s)*1px)}
+#del{border-color:#e02a3a!important;color:#e02a3a!important}
+#done{border-color:#2a5aff!important;color:#2a5aff!important}
 #acts button[hidden]{display:none}
-#banner{left:0;right:0;text-align:center;font-size:calc(var(--s)*9px);font-weight:700;color:#ffd23f;text-shadow:0 calc(var(--s)*1px) 0 #6a1a3a;opacity:0;transition:opacity .3s}
+#banner{left:0;right:0;text-align:center;font-size:calc(var(--s)*9px);font-weight:700;color:#ff3d7a;opacity:0;transition:opacity .3s}
 #banner.on{opacity:1}
-.logo{display:flex;flex-direction:column;align-items:center;gap:.05em;text-shadow:0 calc(var(--s)*2px) 0 #6a0a3a,0 calc(var(--s)*3px) 0 #12020a}
-.logo b:first-child{color:#ff4a8a}.logo b:last-child{color:#4ae0ff;text-shadow:0 calc(var(--s)*2px) 0 #0a3a5a,0 calc(var(--s)*3px) 0 #02101a}
+.logo{display:flex;flex-direction:column;align-items:center;gap:.05em}
+.logo b:first-child{color:#ff3d7a}.logo b:last-child{color:#00a8d0}
 #ov p.keys{font-size:calc(var(--s)*5.5px);text-align:left}
-#ov.title{background:rgba(10,6,28,.55)}
+#ov.title{background:rgba(255,255,255,.6)}
+.menu button{border-width:calc(var(--s)*.75px)}
 
 #hud.mini #top{align-items:flex-start;text-align:left}#hud.mini #tot{font-size:calc(var(--s)*11px)}#hud.mini #totL{font-size:calc(var(--s)*4.5px)}
 #hud.mini #sub{font-size:calc(var(--s)*4px);white-space:normal;line-height:1.1}
@@ -77,22 +79,18 @@ body{--bg:#0c0820;--panel:#1e1640;--line:#4a3a8a;--hot:#ff4a8a;--hotink:#fff;--v
 #hud.mini #mults{height:calc(var(--s)*9px)}#hud.mini #mults button,#hud.mini #mults input{font-size:calc(var(--s)*5px)}#hud.mini #mults span{min-width:0;font-size:calc(var(--s)*4px)}
 #hud.mini #acts{height:calc(var(--s)*11px)}#hud.mini #acts button{font-size:calc(var(--s)*5px)}#hud.mini #acts button.big{font-size:calc(var(--s)*6px)}
 #hud.mini #bar{gap:calc(var(--s)*2px)}
-#tools button.throw{background:#4a1a0e;border-color:#c85a2a}
-#tools button.throw.on{background:#ff8a3a;border-color:#fff;box-shadow:0 0 0 calc(var(--s)*1px) #ff8a3a;color:#2a0a04}
 
 /* settings: small and tight, the five actions two to a row */
 #ov.set{gap:calc(var(--s)*2px);padding:calc(var(--s)*3px);font-size:calc(var(--s)*5.5px)}
 #ov.set h2{font-size:calc(var(--s)*8px)}
 #ov.set .menu{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--s)*1.2px);width:min(94%,calc(var(--s)*104px))}
-#ov.set .menu button{grid-column:span 2;padding:calc(var(--s)*1.5px) calc(var(--s)*3px);border-width:calc(var(--s)*.75px);font-size:calc(var(--s)*5.5px);line-height:1.1;white-space:nowrap}
+#ov.set .menu button{grid-column:span 2;padding:calc(var(--s)*1.5px) calc(var(--s)*3px);font-size:calc(var(--s)*5.5px);line-height:1.1;white-space:nowrap}
 #ov.set .menu button:nth-child(n+7){grid-column:span 1;justify-content:center;text-align:center;font-size:calc(var(--s)*4.8px)}
 #ov.set .menu button:last-child:nth-child(odd){grid-column:span 2}
 #ov.set .foot{font-size:calc(var(--s)*4.5px)}
-
 #ov .boomrow{display:flex;align-items:center;justify-content:center;gap:calc(var(--s)*2px);font-size:calc(var(--s)*5px);letter-spacing:.06em}
-#ov .boomrow input{font:inherit;color:#fff;width:calc(var(--s)*30px);text-align:center;background:#1e1640;border:calc(var(--s)*.75px) solid #f2f0ff;border-radius:calc(var(--s)*2px);padding:calc(var(--s)*1px);outline:none;-webkit-user-select:text;user-select:text}
-#ov .boomrow input::placeholder{color:#8a7ac8}
-#tools canvas{filter:none}
+#ov .boomrow input{font:inherit;color:#1a1a2a;width:calc(var(--s)*30px);text-align:center;background:#fff;border:calc(var(--s)*.75px) solid #1a1a2a;border-radius:calc(var(--s)*2px);padding:calc(var(--s)*1px);outline:none;-webkit-user-select:text;user-select:text}
+#ov .boomrow input::placeholder{color:#a0a0b4}
 </style></head><body>
 <div id="app"><div id="stage"><canvas id="cv"></canvas>
 <div id="hud" hidden>
@@ -211,20 +209,20 @@ const BR=.026,G=1.7,VMAX=3.2,E=.96;
 
 /* ---------- the gadgets ---------- */
 const KIND={
-  laser:  {n:'LASER',  c:'#ff3d5a',s0:.32,smin:.08,smax:.9, cool:.25,tip:'balls that cross the beam multiply'},
-  crusher:{n:'CRUSHER',c:'#c8d0e0',s0:.2, smin:.08,smax:.5, cool:.5, tip:'balls caught between the walls when they slam shut multiply'},
-  hoop:   {n:'RING',   c:'#4ae0ff',s0:.12,smin:.05,smax:.4, cool:.3, tip:'balls that fly into the ring multiply'},
-  bumper: {n:'BUMPER', c:'#ff9d3a',s0:.07,smin:.035,smax:.22,cool:.25,tip:'balls that bounce off it multiply'},
-  spinner:{n:'SPINNER',c:'#7aff6a',s0:.2, smin:.08,smax:.55,cool:.25,tip:'balls the bar hits multiply'},
-  wall:   {n:'WALL',   c:'#a48aff',s0:.24,smin:.06,smax:.9, cool:.25,tip:'balls that hit it multiply; at ×1 it is a plain wall'},
-  portal: {n:'PORTAL', c:'#ffd23f',s0:.36,smin:.15,smax:1.2,cool:.45,tip:'a ball that falls in one hole comes out the other, multiplied'},
-  saw:    {n:'SAW',    c:'#e8ecf4',s0:.09,smin:.04,smax:.25,cool:.35,tip:'balls it touches are sliced up and flung away'},
-  booster:{n:'BOOSTER',c:'#4a7aff',s0:.16,smin:.06,smax:.5, cool:.4, tip:'balls that run over it multiply and shoot off the way the arrows point'},
-  vortex: {n:'VORTEX', c:'#ff4ae0',s0:.2, smin:.1, smax:.45,cool:.3, tip:'pulls balls in and swallows them, then spits them all back out multiplied'},
-  zapper: {n:'ZAPPER', c:'#d4ff3a',s0:.18,smin:.08,smax:.45,cool:.5, tip:'zaps every two seconds: every ball inside multiplies'}};
-const KINDS=Object.keys(KIND),TH=.022,HOLE=.055,INK='#f2f0ff';
+  laser:  {n:'LASER',  c:'#e8203a',s0:.32,smin:.08,smax:.9, cool:.25,tip:'balls that cross the beam multiply'},
+  crusher:{n:'CRUSHER',c:'#5a6478',s0:.2, smin:.08,smax:.5, cool:.5, tip:'balls caught between the walls when they slam shut multiply'},
+  hoop:   {n:'RING',   c:'#00a8d0',s0:.12,smin:.05,smax:.4, cool:.3, tip:'balls that fly into the ring multiply'},
+  bumper: {n:'BUMPER', c:'#f07800',s0:.07,smin:.035,smax:.22,cool:.25,tip:'balls that bounce off it multiply'},
+  spinner:{n:'SPINNER',c:'#1ea52a',s0:.2, smin:.08,smax:.55,cool:.25,tip:'balls the bar hits multiply'},
+  wall:   {n:'WALL',   c:'#7a4aff',s0:.24,smin:.06,smax:.9, cool:.25,tip:'balls that hit it multiply; at ×1 it is a plain wall'},
+  portal: {n:'PORTAL', c:'#d89a00',s0:.36,smin:.15,smax:1.2,cool:.45,tip:'a ball that falls in one hole comes out the other, multiplied'},
+  saw:    {n:'SAW',    c:'#6a7088',s0:.09,smin:.04,smax:.25,cool:.35,tip:'balls it touches are sliced up and flung away'},
+  booster:{n:'BOOSTER',c:'#2a5aff',s0:.16,smin:.06,smax:.5, cool:.4, tip:'balls that run over it multiply and shoot off the way the arrows point'},
+  vortex: {n:'VORTEX', c:'#d020c0',s0:.2, smin:.1, smax:.45,cool:.3, tip:'pulls balls in and swallows them, then spits them all back out multiplied'},
+  zapper: {n:'ZAPPER', c:'#86ac00',s0:.18,smin:.08,smax:.45,cool:.5, tip:'zaps every two seconds: every ball inside multiplies'}};
+const KINDS=Object.keys(KIND),TH=.022,HOLE=.055,INK='#1a1a2a',PAPER='#ffffff',RIM='#ff3d7a';
 /* things you throw: tap the ring and it lands there and goes off */
-const THROW={grenade:{n:'GRENADE',c:'#7ad04a',r:.24,tip:'every ball in the blast multiplies'},cluster:{n:'CLUSTER',c:'#ff6a3a',r:.13,tip:'bursts into six small bombs that scatter and go off'}};
+const THROW={grenade:{n:'GRENADE',c:'#1e8a2a',r:.24,tip:'every ball in the blast multiplies'},cluster:{n:'CLUSTER',c:'#ff5a1a',r:.13,tip:'bursts into six small bombs that scatter and go off'}};
 const TOOLS=[...KINDS,...Object.keys(THROW)];
 const roundM=m=>Math.max(1,Math.min(9999,Math.round(+m)||1));
 function newItem(k,x,y,a,m){const K=KIND[k];return{id:S.v.nid++,k,x,y,a:a||0,s:K.s0,m:roundM(m),fl:0,ph:0,hits:0,ft:0}}
@@ -236,7 +234,7 @@ const ROUND=k=>k==='hoop'||k==='bumper'||k==='saw'||k==='vortex'||k==='zapper';
 const fmtS=n=>{n=Math.floor(n);if(!isFinite(n))return'∞';if(n<100000)return n.toLocaleString('en-US');if(n>=1e18){const e=Math.floor(Math.log10(n));return(n/Math.pow(10,e)).toFixed(2)+'e'+e}
   const u=['K','M','B','T','Q'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return(n<100?n.toFixed(1).replace(/\.0$/,''):Math.floor(n))+u[i]};
 /* a ball takes the colour of the last gadget it went through */
-const BALLC={laser:'#ff7088',crusher:'#e8eef8',hoop:'#6ae8ff',bumper:'#ffb060',spinner:'#90ff80',wall:'#c0a8ff',portal:'#ffe070',saw:'#ffffff',booster:'#7a9cff',vortex:'#ff80ec',zapper:'#e4ff70',boom:'#ffc040'};
+const BALLC={laser:'#e8203a',crusher:'#5a6478',hoop:'#00a8d0',bumper:'#f07800',spinner:'#1ea52a',wall:'#7a4aff',portal:'#d89a00',saw:'#6a7088',booster:'#2a5aff',vortex:'#d020c0',zapper:'#86ac00',boom:'#ff7a1a'};
 
 /* ---------- a tiny pixel font for the multipliers ---------- */
 const GLYPH={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111',
@@ -277,21 +275,14 @@ function resize(){const W=innerWidth||300,H=innerHeight||400;SC=pickScale(W,H,15
   else{const bw=Math.min(150,Math.floor(VW*.42));RR=Math.floor(Math.min(VW-bw-14,VH-8)/2);CX=4+RR+2;CY=Math.floor(VH/2);const bx=CX+RR+6,w2=VW-bx-4;
     place('top',bx,6,w2);place('gear',VW-17,4);place('tip',bx,34,w2);place('bar',bx,VH-barH-4,w2,barH)}
   place('banner',0,CY-RR*.35);buildBg();bufI=null;drawIcons()}
-function buildBg(noRim){bgC=bgC||mkCanvas(1,1);bgC.width=VW;bgC.height=VH;const x=bgC.getContext('2d'),d=x.createImageData(VW,VH),D=d.data,rw=Math.max(3,Math.round(RR/22));
-  for(let py=0;py<VH;py++)for(let px=0;px<VW;px++){const i=(py*VW+px)*4,dx=px+.5-CX,dy=py+.5-CY,dd=Math.hypot(dx,dy),r=dd/RR;let c;
-    if(r<1){const ring=r>.2&&Math.abs(((r*3)%1)-.5)>.5-.6/RR*3;c=ring?[26,19,54]:[17,12,38]}
-    else if(!noRim&&dd<RR+rw)c=[242,240,255];else if(!noRim&&dd<RR+rw+2)c=[60,56,80];
-    else c=[8,5,18];
-    D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}
-  x.putImageData(d,0,0);
-  /* the chute at the top that balls drop from */
-  const[sx,sy]=px(0,-1);if(noRim)return;x.fillStyle='#0a0414';x.fillRect(sx-7,sy-5,14,7);x.fillStyle='#f2f0ff';x.fillRect(sx-6,sy-4,12,5);x.fillStyle='#0a0414';x.fillRect(sx-3,sy-2,6,3)}
+function buildBg(noRim){bgC=bgC||mkCanvas(1,1);bgC.width=VW;bgC.height=VH;const x=bgC.getContext('2d');x.fillStyle=PAPER;x.fillRect(0,0,VW,VH);if(noRim)return;
+  const G0=g;g=x;try{pring(CX,CY,RR+1,RIM,1);const[sx,sy]=px(0,-1);pline(sx-5,sy-4,sx+5,sy-4,RIM,1);pline(sx-5,sy-4,sx-3,sy+1,RIM,1);pline(sx+5,sy-4,sx+3,sy+1,RIM,1)}finally{g=G0}}
 const px=(x,y)=>[CX+x*RR,CY+y*RR],wx=(X,Y)=>[(X-CX)/RR,(Y-CY)/RR];
 
 /* ---------- pixel drawing ---------- */
 function pline(x0,y0,x1,y1,col,w){g.fillStyle=col;const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))),o=Math.floor(w/2);
   for(let i=0;i<=n;i++){const t=i/n;g.fillRect(Math.round(x0+(x1-x0)*t)-o,Math.round(y0+(y1-y0)*t)-o,w,w)}}
-function pring(cx,cy,r,col,w){g.fillStyle=col;const n=Math.max(12,Math.ceil(r*6.3)),o=Math.floor((w||1)/2);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;g.fillRect(Math.round(cx+Math.cos(a)*r)-o,Math.round(cy+Math.sin(a)*r)-o,w||1,w||1)}}
+function pring(cx,cy,r,col,w){g.fillStyle=col;const n=Math.max(16,Math.ceil(r*9.5)),o=Math.floor((w||1)/2);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;g.fillRect(Math.round(cx+Math.cos(a)*r)-o,Math.round(cy+Math.sin(a)*r)-o,w||1,w||1)}}
 const discs={};function disc(r,col,hi){const k=r+col+hi;let c=discs[k];if(c)return c;const n=r*2+1;c=discs[k]=mkCanvas(n,n);const x=c.getContext('2d');
   for(let y=0;y<n;y++)for(let X=0;X<n;X++){const dx=X-r,dy=y-r,d=dx*dx+dy*dy;if(d<=r*r+r*.8){x.fillStyle=(hi&&dx+dy<-r*.6&&d<r*r*.6)?hi:col;x.fillRect(X,y,1,1)}}return c}
 function ballSpr(b){const rp=Math.max(1,Math.round(BR*RR));return disc(rp,b.c||'#ffffff','#ffffff')}
@@ -404,81 +395,65 @@ function stepThrows(dt){for(let i=throws.length-1;i>=0;i--){const t=throws[i];t.
   for(let i=booms.length-1;i>=0;i--){booms[i].t+=dt*3;if(booms[i].t>=1)booms.splice(i,1)}if(shake>0)shake-=dt}
 
 /* ---------- drawing ---------- */
-function thick(ax,ay,bx,by,col,w){pline(ax,ay,bx,by,'#0a0414',w+2);pline(ax,ay,bx,by,col,w)}
-function drawItem(it,ghost){const K=KIND[it.k],c=it.ca,s=it.sa,L=it.s*RR,[X,Y]=px(it.x,it.y),fl=false,col=INK,W=Math.max(2,Math.round(RR/26));if(ghost)g.globalAlpha=.55;
+function thick(ax,ay,bx,by,col,w){pline(ax,ay,bx,by,col,1)}
+function box(x,y,r,col){x=Math.round(x);y=Math.round(y);g.fillStyle=col;g.fillRect(x-r,y-r,r*2+1,1);g.fillRect(x-r,y+r,r*2+1,1);g.fillRect(x-r,y-r,1,r*2+1);g.fillRect(x+r,y-r,1,r*2+1)}
+function drawItem(it,ghost){const K=KIND[it.k],c=it.ca,s=it.sa,L=it.s*RR,[X,Y]=px(it.x,it.y),col=K.c;if(ghost)g.globalAlpha=.45;
   const ends=()=>[X-c*L,Y-s*L,X+c*L,Y+s*L];
   switch(it.k){
-    case'laser':{const[ax,ay,bx,by]=ends();g.globalAlpha=(ghost?.55:1)*.35;pline(ax,ay,bx,by,INK,W+4);g.globalAlpha=ghost?.55:1;thick(ax,ay,bx,by,col,W);pline(ax,ay,bx,by,INK,1);
-      for(const[ex,ey]of[[ax,ay],[bx,by]]){const q=W+1;g.fillStyle='#0a0414';g.fillRect(Math.round(ex)-q-1,Math.round(ey)-q-1,q*2+3,q*2+3);g.fillStyle='#0a0414';g.fillRect(Math.round(ex)-q,Math.round(ey)-q,q*2+1,q*2+1);g.fillStyle=col;g.fillRect(Math.round(ex)-q+1,Math.round(ey)-q+1,q*2-1,q*2-1)}break}
-    case'hoop':{g.globalAlpha=(ghost?.55:1)*(fl?.45:.16);g.drawImage(disc(Math.max(2,Math.round(L)),INK,null),Math.round(X-Math.round(L)),Math.round(Y-Math.round(L)));g.globalAlpha=ghost?.55:1;
-      pring(X,Y,L,'#0a0414',W+2);pring(X,Y,L,col,W);break}
-    case'bumper':{const r=Math.max(3,Math.round(L));g.drawImage(disc(r+1,'#0a0414',null),Math.round(X)-r-1,Math.round(Y)-r-1);g.drawImage(disc(r,col,INK),Math.round(X)-r,Math.round(Y)-r);
-      const r2=Math.max(1,Math.round(r*.45));g.drawImage(disc(r2,INK,null),Math.round(X)-r2,Math.round(Y)-r2);break}
-    case'wall':{const[ax,ay,bx,by]=ends();thick(ax,ay,bx,by,col,W+1);break}
-    case'spinner':{const[ax,ay,bx,by]=ends();thick(ax,ay,bx,by,col,W+1);const h=W+1;g.drawImage(disc(h+1,'#0a0414',null),Math.round(X)-h-1,Math.round(Y)-h-1);g.drawImage(disc(h,INK,null),Math.round(X)-h,Math.round(Y)-h);break}
+    case'laser':{const[ax,ay,bx,by]=ends();pline(ax,ay,bx,by,col,1);box(ax,ay,2,col);box(bx,by,2,col);break}
+    case'hoop':pring(X,Y,L,col,1);break;
+    case'bumper':{const r=Math.max(3,L);pring(X,Y,r,col,1);pring(X,Y,Math.max(1,r*.45),col,1);break}
+    case'wall':{const[ax,ay,bx,by]=ends();pline(ax,ay,bx,by,col,1);break}
+    case'spinner':{const[ax,ay,bx,by]=ends();pline(ax,ay,bx,by,col,1);pring(X,Y,2,col,1);break}
     case'crusher':{const d=(it.d==null?it.s*.85:it.d)*RR,tx=-s,ty=c,D=it.s*.85*RR,u=it.ph%1,hot=u>.42&&u<.72;
-      /* the zone between the walls, red while they slam shut */
-      g.globalAlpha=(ghost?.3:1)*(hot?.32:.12);g.fillStyle=hot?INK:INK;
-      const qx=[X-tx*L-c*d,X+tx*L-c*d,X+tx*L+c*d,X-tx*L+c*d],qy=[Y-ty*L-s*d,Y+ty*L-s*d,Y+ty*L+s*d,Y-ty*L+s*d];g.beginPath();g.moveTo(qx[0],qy[0]);for(let i=1;i<4;i++)g.lineTo(qx[i],qy[i]);g.fill();
-      g.globalAlpha=ghost?.55:1;for(const e of[1,-1])pline(X+tx*L*e-c*D,Y+ty*L*e-s*D,X+tx*L*e+c*D,Y+ty*L*e+s*D,INK,1);
-      for(const sg of[1,-1]){const ox=X+c*d*sg,oy=Y+s*d*sg;thick(ox-tx*L,oy-ty*L,ox+tx*L,oy+ty*L,col,W+1);
-        g.fillStyle='#0a0414';g.fillRect(Math.round(ox-tx*L)-3,Math.round(oy-ty*L)-3,7,7);g.fillRect(Math.round(ox+tx*L)-3,Math.round(oy+ty*L)-3,7,7);
-        g.fillStyle=INK;g.fillRect(Math.round(ox-tx*L)-2,Math.round(oy-ty*L)-2,5,5);g.fillRect(Math.round(ox+tx*L)-2,Math.round(oy+ty*L)-2,5,5)}break}
-    case'portal':{const[ax,ay,bx,by]=ends(),hr=Math.max(3,Math.round(HOLE*RR));g.globalAlpha=(ghost?.55:1)*.4;const n=Math.ceil(Math.hypot(bx-ax,by-ay)/3);g.fillStyle=INK;
-      for(let i=1;i<n;i++)if((i+Math.floor(T*8))%2)g.fillRect(Math.round(ax+(bx-ax)*i/n),Math.round(ay+(by-ay)*i/n),1,1);g.globalAlpha=ghost?.55:1;
-      [[ax,ay,INK],[bx,by,INK]].forEach(([hx,hy,INK],j)=>{g.drawImage(disc(hr+1,'#0a0414',null),Math.round(hx)-hr-1,Math.round(hy)-hr-1);g.drawImage(disc(hr,'#0a0414',null),Math.round(hx)-hr,Math.round(hy)-hr);
-        pring(hx,hy,hr,INK,W);g.fillStyle=INK;for(let q=0;q<3;q++){const a=T*(j?-5:5)+q*2.09,rr=hr*.5;g.fillRect(Math.round(hx+Math.cos(a)*rr),Math.round(hy+Math.sin(a)*rr),1,1)}});break}
-    case'saw':{const r=Math.max(3,Math.round(L)),sp=T*9+it.id;g.fillStyle='#0a0414';const nT=Math.max(6,Math.round(r*1.2));
-      for(let i=0;i<nT;i++){const a=sp+i/nT*6.283;g.fillRect(Math.round(X+Math.cos(a)*(r+1.5))-1,Math.round(Y+Math.sin(a)*(r+1.5))-1,3,3)}
-      g.fillStyle=INK;for(let i=0;i<nT;i++){const a=sp+i/nT*6.283;g.fillRect(Math.round(X+Math.cos(a)*(r+1.5)),Math.round(Y+Math.sin(a)*(r+1.5)),1,1)}
-      g.drawImage(disc(r+1,'#0a0414',null),Math.round(X)-r-1,Math.round(Y)-r-1);g.drawImage(disc(r,INK,INK),Math.round(X)-r,Math.round(Y)-r);
-      const r2=Math.max(1,Math.round(r*.35));g.drawImage(disc(r2,'#0a0414',null),Math.round(X)-r2,Math.round(Y)-r2);
-      g.fillStyle=INK;for(let i=0;i<3;i++){const a=sp*.6+i*2.09;g.fillRect(Math.round(X+Math.cos(a)*r*.65),Math.round(Y+Math.sin(a)*r*.65),1,1)}break}
-    case'booster':{const[ax,ay,bx,by]=ends(),w=Math.max(4,Math.round(.1*RR));pline(ax,ay,bx,by,'#0a0414',w+2);pline(ax,ay,bx,by,fl?INK:'#0a0414',w);
-      const n=Math.max(2,Math.round(L*2/7)),ch=Math.max(2,Math.round(w*.45));g.fillStyle=INK;
-      for(let i=0;i<n;i++){const f=((i+T*2.2)%n)/n,cx=ax+(bx-ax)*f,cy=ay+(by-ay)*f;for(let q=0;q<=ch;q++){const bxx=cx-c*q,byy=cy-s*q;g.fillRect(Math.round(bxx-s*q),Math.round(byy+c*q),1,1);g.fillRect(Math.round(bxx+s*q),Math.round(byy-c*q),1,1)}}break}
-    case'vortex':{const r=L;g.globalAlpha=(ghost?.55:1)*.13;g.drawImage(disc(Math.max(2,Math.round(r)),INK,null),Math.round(X-Math.round(r)),Math.round(Y-Math.round(r)));g.globalAlpha=ghost?.55:1;
-      g.fillStyle=INK;for(let j=0;j<3;j++)for(let q=0;q<18;q++){const f=q/18,rr=r*(1-f)+2,a=T*2.6+j*2.094+f*4;g.fillRect(Math.round(X+Math.cos(a)*rr),Math.round(Y+Math.sin(a)*rr),1+(f<.5?1:0),1+(f<.5?1:0))}
-      pring(X,Y,r,INK,1);const cr=Math.max(3,Math.round(r*.22))+(it.store?1:0);g.drawImage(disc(cr+1,INK,null),Math.round(X)-cr-1,Math.round(Y)-cr-1);g.drawImage(disc(cr,'#0a0414',null),Math.round(X)-cr,Math.round(Y)-cr);break}
-    case'zapper':{const r=L,ch=it.ph%1;g.globalAlpha=(ghost?.55:1)*(.06+.22*ch);g.drawImage(disc(Math.max(2,Math.round(r)),INK,null),Math.round(X-Math.round(r)),Math.round(Y-Math.round(r)));g.globalAlpha=ghost?.55:1;
-      const n=Math.max(12,Math.ceil(r*RR*6.3/3));g.fillStyle='#0a0414';for(let i=0;i<n;i++)if(i%2===0){const a=i/n*6.283+T;g.fillRect(Math.round(X+Math.cos(a)*r)-1,Math.round(Y+Math.sin(a)*r)-1,W+1,W+1)}
-      g.fillStyle=INK;for(let i=0;i<n;i++)if(i%2===0){const a=i/n*6.283+T;g.fillRect(Math.round(X+Math.cos(a)*r)-1+1,Math.round(Y+Math.sin(a)*r)-1+1,W-1||1,W-1||1)}
-      g.drawImage(disc(3,'#0a0414',null),Math.round(X)-3,Math.round(Y)-3);g.drawImage(disc(2,ch>.85&&Math.sin(T*40)>0?INK:INK,null),Math.round(X)-2,Math.round(Y)-2);
-      if(it.fl>0&&it.bolts){g.globalAlpha=it.fl;for(const a0 of it.bolts){let x0=X,y0=Y;const seg=5;for(let q=1;q<=seg;q++){const f=q/seg,a=a0+(rnd()-.5)*.5,x1=X+Math.cos(a)*r*f+(rnd()-.5)*3,y1=Y+Math.sin(a)*r*f+(rnd()-.5)*3;pline(x0,y0,x1,y1,q%2?INK:INK,1);x0=x1;y0=y1}}g.globalAlpha=1}break}}
-  g.globalAlpha=1;
-}
+      g.globalAlpha=(ghost?.45:1)*.35;for(const e of[1,-1])pline(X+tx*L*e-c*D,Y+ty*L*e-s*D,X+tx*L*e+c*D,Y+ty*L*e+s*D,col,1);g.globalAlpha=ghost?.45:1;
+      for(const sg of[1,-1]){const ox=X+c*d*sg,oy=Y+s*d*sg;pline(ox-tx*L,oy-ty*L,ox+tx*L,oy+ty*L,hot?'#e8203a':col,1)}break}
+    case'portal':{const[ax,ay,bx,by]=ends(),hr=Math.max(3,HOLE*RR);g.fillStyle=col;const n=Math.ceil(Math.hypot(bx-ax,by-ay)/3);
+      for(let i=1;i<n;i++)if((i+Math.floor(T*8))%3===0)g.fillRect(Math.round(ax+(bx-ax)*i/n),Math.round(ay+(by-ay)*i/n),1,1);
+      pring(ax,ay,hr,col,1);pring(bx,by,hr,'#2a5aff',1);break}
+    case'saw':{const r=Math.max(3,L),sp=T*9+it.id,nT=Math.max(6,Math.round(r*1.2));let px0=null,py0=null,fx=0,fy=0;
+      for(let i=0;i<=nT*2;i++){const a=sp+i/(nT*2)*6.283,rr=i%2?r+2:r,qx=X+Math.cos(a)*rr,qy=Y+Math.sin(a)*rr;if(px0!==null)pline(px0,py0,qx,qy,col,1);px0=qx;py0=qy}
+      pring(X,Y,Math.max(1,r*.3),col,1);break}
+    case'booster':{const[ax,ay,bx,by]=ends(),w=Math.max(3,.05*RR),nx=-s*w,ny=c*w;pline(ax+nx,ay+ny,bx+nx,by+ny,col,1);pline(ax-nx,ay-ny,bx-nx,by-ny,col,1);pline(ax+nx,ay+ny,ax-nx,ay-ny,col,1);pline(bx+nx,by+ny,bx-nx,by-ny,col,1);
+      const n=Math.max(2,Math.round(L*2/7)),ch=w*.7;for(let i=0;i<n;i++){const f=((i+T*2.2)%n)/n,cx=ax+(bx-ax)*f,cy=ay+(by-ay)*f;pline(cx-c*ch-s*ch,cy-s*ch+c*ch,cx,cy,col,1);pline(cx-c*ch+s*ch,cy-s*ch-c*ch,cx,cy,col,1)}break}
+    case'vortex':{const r=L;pring(X,Y,r,col,1);g.fillStyle=col;for(let j=0;j<3;j++)for(let q=0;q<18;q++){const f=q/18,rr=r*(1-f)+2,a=T*2.6+j*2.094+f*4;g.fillRect(Math.round(X+Math.cos(a)*rr),Math.round(Y+Math.sin(a)*rr),1,1)}
+      pring(X,Y,Math.max(2,r*.2)+(it.store?1:0),col,1);break}
+    case'zapper':{const r=L,ch=it.ph%1,n=Math.max(12,Math.ceil(r*6.3/3));g.fillStyle=col;for(let i=0;i<n*3;i++)if(i%3!==2){const a=i/(n*3)*6.283+T;g.fillRect(Math.round(X+Math.cos(a)*r),Math.round(Y+Math.sin(a)*r),1,1)}
+      pring(X,Y,Math.max(1,r*ch),col,1);
+      if(it.fl>0&&it.bolts){g.globalAlpha=it.fl;for(const a0 of it.bolts){let x0=X,y0=Y;for(let q=1;q<=5;q++){const f=q/5,a=a0+(rnd()-.5)*.5,x1=X+Math.cos(a)*r*f+(rnd()-.5)*3,y1=Y+Math.sin(a)*r*f+(rnd()-.5)*3;pline(x0,y0,x1,y1,col,1);x0=x1;y0=y1}}g.globalAlpha=1}break}}
+  g.globalAlpha=1}
 function handleOf(it){if(it.k==='hoop'||it.k==='bumper')return[it.x+Math.cos(it.a)*it.s,it.y+Math.sin(it.a)*it.s];return[it.x+Math.cos(it.a)*it.s,it.y+Math.sin(it.a)*it.s]}
 function draw(){g.setTransform(1,0,0,1,0,0);g.drawImage(bgC,0,0);if(state==='title'){drawTitleBalls();return}
   if(shake>0)g.setTransform(1,0,0,1,Math.round((rnd()-.5)*shake*14),Math.round((rnd()-.5)*shake*14));
   drawBalls();
   for(const it of items)drawItem(it);
-  if(sel&&items.includes(sel)){const[X,Y]=px(sel.x,sel.y),r=sel.bd*RR+4;g.globalAlpha=.5+.3*Math.sin(T*6);const n=Math.ceil(r*2);g.fillStyle='#fff';
+  if(sel&&items.includes(sel)){const[X,Y]=px(sel.x,sel.y),r=sel.bd*RR+4;g.globalAlpha=.5+.3*Math.sin(T*6);const n=Math.ceil(r*2);g.fillStyle=INK;
     for(let i=0;i<n;i++)if(i%3<2){const a=i/n*Math.PI*2+T;g.fillRect(Math.round(X+Math.cos(a)*r),Math.round(Y+Math.sin(a)*r),1,1)}g.globalAlpha=1;
-    const[hx,hy]=px(...handleOf(sel));pline(X,Y,hx,hy,INK,1);g.drawImage(disc(3,INK,null),Math.round(hx)-3,Math.round(hy)-3);g.drawImage(disc(1,'#0a0414',null),Math.round(hx)-1,Math.round(hy)-1)}
+    const[hx,hy]=px(...handleOf(sel));pline(X,Y,hx,hy,'#a0a0b4',1);pring(hx,hy,3,INK,1)}
   for(const p of parts){const[X,Y]=px(p.x,p.y);g.globalAlpha=Math.min(1,p.l*4);g.fillStyle=p.c;g.fillRect(Math.round(X),Math.round(Y),1,1)}g.globalAlpha=1;
-  for(const e of booms){const[X,Y]=px(e.x,e.y),r=e.r*RR*(.3+e.t*.9);g.globalAlpha=(1-e.t)*.5;g.drawImage(disc(Math.max(2,Math.round(r*.8)),INK,null),Math.round(X-Math.round(r*.8)),Math.round(Y-Math.round(r*.8)));
-    g.globalAlpha=1-e.t;pring(X,Y,r,INK,2);g.globalAlpha=1}
-  for(const q of shards){const[X,Y]=px(q.x,q.y),c=Math.cos(q.a)*4,sn=Math.sin(q.a)*4;thick(X-c,Y-sn,X+c,Y+sn,INK,2)}
+  for(const e of booms){const[X,Y]=px(e.x,e.y),r=e.r*RR*(.3+e.t*.9);g.globalAlpha=1-e.t;pring(X,Y,r,BALLC.boom,1);pring(X,Y,r*.6,BALLC.boom,1);g.globalAlpha=1}
+  for(const q of shards){const[X,Y]=px(q.x,q.y),c=Math.cos(q.a)*4,sn=Math.sin(q.a)*4;pline(X-c,Y-sn,X+c,Y+sn,RIM,1)}
   for(const t of throws){const f=t.t/t.dur,x=lerp(t.x0,t.x1,f),y=lerp(t.y0,t.y1,f),[X,Y]=px(x,y),hgt=Math.sin(Math.PI*f),[SX,SY]=[X,Y];
-    g.globalAlpha=.35;g.fillStyle='#000';g.fillRect(Math.round(SX)-2,Math.round(SY)+1,5,2);g.globalAlpha=1;drawThrown(t.k,X,Y-hgt*RR*.25,t.t)}
+    g.globalAlpha=.4;pline(SX-2,SY+1,SX+2,SY+1,INK,1);g.globalAlpha=1;drawThrown(t.k,X,Y-hgt*RR*.25,t.t)}
   for(const f of floats){const[X,Y]=px(f.x,f.y);g.globalAlpha=Math.min(1,(1-f.t)*2.5);ptext(X,Y-f.t*10,f.s,f.c);g.globalAlpha=1}
   if(cursor.on){const[X,Y]=px(cursor.x,cursor.y);if(tool&&KIND[tool]&&!grab)drawItem({...newItemPreview(tool),x:cursor.x,y:cursor.y},true);
     if(tool&&THROW[tool]){g.globalAlpha=.6;pring(X,Y,THROW[tool].r*RR,INK,1);g.globalAlpha=1}
-    g.fillStyle='#fff';g.fillRect(Math.round(X)-4,Math.round(Y),3,1);g.fillRect(Math.round(X)+2,Math.round(Y),3,1);g.fillRect(Math.round(X),Math.round(Y)-4,1,3);g.fillRect(Math.round(X),Math.round(Y)+2,1,3)}}
-function drawThrown(k,X,Y,t){X=Math.round(X);Y=Math.round(Y);if(k==='grenade'){g.drawImage(disc(4,'#0a0414',null),X-4,Y-4);g.drawImage(disc(3,INK,INK),X-3,Y-3);g.fillStyle=INK;g.fillRect(X-1,Y-5,3,2);g.fillStyle=Math.sin(t*40)>0?INK:INK;g.fillRect(X+2,Y-6,1,1)}
-  else if(k==='cluster'){g.drawImage(disc(4,'#0a0414',null),X-4,Y-4);g.drawImage(disc(3,INK,INK),X-3,Y-3);g.fillStyle=INK;g.fillRect(X-1,Y-1,1,1);g.fillRect(X+1,Y,1,1);g.fillRect(X,Y+1,1,1)}
-  else{g.drawImage(disc(2,'#0a0414',null),X-2,Y-2);g.drawImage(disc(1,INK,null),X-1,Y-1)}}
+    g.fillStyle=INK;g.fillRect(Math.round(X)-4,Math.round(Y),3,1);g.fillRect(Math.round(X)+2,Math.round(Y),3,1);g.fillRect(Math.round(X),Math.round(Y)-4,1,3);g.fillRect(Math.round(X),Math.round(Y)+2,1,3)}}
+function drawThrown(k,X,Y,t){X=Math.round(X);Y=Math.round(Y);const c=(THROW[k]||THROW.cluster).c;
+  if(k==='grenade'){pring(X,Y,3,c,1);pline(X-1,Y-4,X+1,Y-4,c,1);g.fillStyle=Math.sin(t*40)>0?'#e8203a':c;g.fillRect(X+2,Y-5,1,1)}
+  else if(k==='cluster'){pring(X,Y,3,c,1);g.fillStyle=c;g.fillRect(X-1,Y-1,1,1);g.fillRect(X+1,Y,1,1);g.fillRect(X,Y+1,1,1)}
+  else pring(X,Y,1,c,1)}
 let bufI=null,bufU=null,bgU=null;const col32={};
 function c32(c){let v=col32[c];if(v==null){const n=parseInt(c.slice(1),16);v=col32[c]=(255<<24|(n&255)<<16|((n>>8)&255)<<8|(n>>16))>>>0}return v}
 function drawBalls(){if(!bufI||bufI.width!==VW||bufI.height!==VH){bufI=g.createImageData(VW,VH);bufU=new Uint32Array(bufI.data.buffer);bgU=new Uint32Array(bgC.getContext('2d').getImageData(0,0,VW,VH).data.buffer)}
   bufU.set(bgU);const rp=Math.max(1,Math.round(BR*RR)),offs=[];for(let y=-rp;y<=rp;y++)for(let x=-rp;x<=rp;x++)if(x*x+y*y<=rp*rp+rp*.8)offs.push(y*VW+x);
   const hi=(-Math.max(1,rp>>1))*VW-Math.max(1,rp>>1)+(rp>1?1:0),W=VW,H=VH,white=c32(INK),sx=shake>0?Math.round((rnd()-.5)*shake*14):0,sy=shake>0?Math.round((rnd()-.5)*shake*14):0;
-  for(let i=0;i<balls.length;i++){const b=balls[i],X=Math.round(CX+b.x*RR)+sx,Y=Math.round(CY+b.y*RR)+sy;if(X<rp||Y<rp||X>=W-rp||Y>=H-rp)continue;const o=Y*W+X;
-    for(let k=0;k<offs.length;k++)bufU[o+offs[k]]=white}
+  for(let i=0;i<balls.length;i++){const b=balls[i],X=Math.round(CX+b.x*RR)+sx,Y=Math.round(CY+b.y*RR)+sy;if(X<rp||Y<rp||X>=W-rp||Y>=H-rp)continue;const o=Y*W+X,cc=b.c?c32(b.c):white;
+    for(let k=0;k<offs.length;k++)bufU[o+offs[k]]=cc}
   g.putImageData(bufI,0,0)}
 function newItemPreview(k){const it={id:0,k,x:0,y:0,a:0,s:KIND[k].s0,m:S.v.mult,fl:0,ph:0};itemGeo(it);return it}
 let tball=[];function drawTitleBalls(){if(!tball.length)for(let i=0;i<40;i++){const b={x:(rnd()-.5)*1.4,y:(rnd()-.5)*1.4,vx:(rnd()-.5),vy:(rnd()-.5),c:pick(Object.values(BALLC))};tball.push(b)}
-  for(const b of tball){b.x+=b.vx/60;b.y+=b.vy/60;const d=Math.hypot(b.x,b.y);if(d>.95){b.vx*=-1;b.vy*=-1;b.x*=.94;b.y*=.94}const rp=Math.max(1,Math.round(BR*RR)),[X,Y]=px(b.x,b.y);g.drawImage(disc(rp,INK,null),Math.round(X)-rp,Math.round(Y)-rp)}}
+  for(const b of tball){b.x+=b.vx/60;b.y+=b.vy/60;const d=Math.hypot(b.x,b.y);if(d>.95){b.vx*=-1;b.vy*=-1;b.x*=.94;b.y*=.94}const rp=Math.max(1,Math.round(BR*RR)),[X,Y]=px(b.x,b.y);g.drawImage(disc(rp,b.c||INK,null),Math.round(X)-rp,Math.round(Y)-rp)}}
 
 /* ---------- the toolbar ---------- */
 function drawIcons(){$$('#tools button').forEach(bt=>{const k=bt.dataset.k,c=$('canvas',bt);c.width=28;c.height=24;const G0=g,cx0=CX,cy0=CY,r0=RR;
@@ -495,7 +470,7 @@ function syncBar(){$$('#tools button').forEach(b=>b.classList.toggle('on',b.data
   if(document.activeElement!==inp)inp.value=hit?'':String(m);inp.classList.toggle('on',!hit);
   $('#auto').classList.toggle('on',!!S.v.auto);for(const id of['auto','clearB'])$('#'+id).hidden=!!sel;for(const id of['del','done'])$('#'+id).hidden=!sel}
 const TIPS={none:'Pick a gadget below, then tap inside the ring to place it',placing:k=>THROW[k]?`Tap the ring to throw a ${THROW[k].n.toLowerCase()}: ${THROW[k].tip} ×${S.v.mult}`:`Tap the ring to place a ${KIND[k].n.toLowerCase()}: ${KIND[k].tip}`,
-  sel:k=>`Drag to move · drag the yellow dot to turn and resize`};
+  sel:k=>`Drag to move · drag the round handle to turn and resize`};
 function hint(){const t=$('#tip');if(!t)return;t.textContent=tool?TIPS.placing(tool):sel?TIPS.sel(sel.k):balls.length?'Drop more balls, or tap a gadget to change it':items.length?'Press DROP BALL (hold it to drop lots)':TIPS.none}
 let bannerT=0;function banner(s){const b=$('#banner');b.innerHTML=s;b.classList.add('on');bannerT=1.6}
 
@@ -551,7 +526,7 @@ const MLIST=[1,2,3,4,5,10,20,50,100];
 function title(){state='title';hud.hidden=true;tool=null;sel=null;if(PANEL)PANEL.clear();
   menu({cls:'title',html:'<h1 class="logo"><b>MULTIPLY</b><b>RING</b></h1><p>Fill the ring with gadgets. Every ball that hits one becomes many.</p>',
     items:[{t:S.v.started?'CONTINUE':'PLAY',fn:play},soundItem(),{t:'HOW TO PLAY',fn:()=>how(title)}],foot:S.v.best?`BEST ${fmtS(S.v.best)} BALLS`:''})}
-function how(back){menu({html:'<h2>HOW TO PLAY</h2><p>Pick a gadget at the bottom, then tap inside the ring to place it. Pick a multiplier for it (or type one). Then drop balls in. Every ball a gadget catches turns into that many balls.</p><p class="keys"><b>LASER</b> cross it · <b>CRUSHER</b> get squashed · <b>RING</b> fly in · <b>BUMPER</b> <b>SPINNER</b> <b>WALL</b> get hit · <b>PORTAL</b> in one hole, out the other · <b>SAW</b> get sliced · <b>BOOSTER</b> get shot along · <b>VORTEX</b> swallowed, then spat out · <b>ZAPPER</b> be inside when it zaps</p><p>Pick <b>GRENADE</b> or <b>CLUSTER</b> and tap the ring to throw one: every ball in the blast multiplies.</p><p class="keys">Tap a gadget to change it: drag it to move, drag its yellow dot to turn and resize it.<br>Hold DROP BALL to drop lots; AUTO drops them for you.</p>',
+function how(back){menu({html:'<h2>HOW TO PLAY</h2><p>Pick a gadget at the bottom, then tap inside the ring to place it. Pick a multiplier for it (or type one). Then drop balls in. Every ball a gadget catches turns into that many balls.</p><p class="keys"><b>LASER</b> cross it · <b>CRUSHER</b> get squashed · <b>RING</b> fly in · <b>BUMPER</b> <b>SPINNER</b> <b>WALL</b> get hit · <b>PORTAL</b> in one hole, out the other · <b>SAW</b> get sliced · <b>BOOSTER</b> get shot along · <b>VORTEX</b> swallowed, then spat out · <b>ZAPPER</b> be inside when it zaps</p><p>Pick <b>GRENADE</b> or <b>CLUSTER</b> and tap the ring to throw one: every ball in the blast multiplies.</p><p class="keys">Tap a gadget to change it: drag it to move, drag its round handle to turn and resize it.<br>Hold DROP BALL to drop lots; AUTO drops them for you.</p>',
   items:[{t:'BACK',fn:back}],back})}
 function pause(){state='pause';SND.pause(true);
   const mv=()=>{const m=curM();return'×'+m},madj=d=>{const m=curM();let i=MLIST.findIndex(v=>v>=m);if(i<0)i=MLIST.length;i=d>0?(MLIST[i]===m?i+1:i):i-1;setM(MLIST[clamp(i,0,MLIST.length-1)])};
